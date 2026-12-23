@@ -1,0 +1,37 @@
+THRYVEX AUTH + PERSONAL COMMAND CENTRE UPDATE
+
+What changed:
+- Reworked login into a dark glass access panel inspired by the supplied login reference.
+- Added a 3D flip transition between login and account creation.
+- Added password visibility controls and animated password-strength feedback on signup.
+- Added required display name at registration and personalised time-of-day dashboard greeting.
+- Added opt-in local weather using browser geolocation and the Open-Meteo forecast API (no API key).
+- Added a safe database migration that adds display_name to existing users tables without deleting existing users.
+- Existing dashboard inventory and local host metrics remain in place.
+
+Apply this update to an existing local installation:
+1. Stop the running server with Ctrl+C.
+2. Extract this ZIP into the folder containing your existing THRYVEX-LIVE-DEPLOY folder, allowing files to be replaced.
+3. Keep your existing .venv and data folder. They are not included in this ZIP.
+4. In PowerShell, open the THRYVEX-LIVE-DEPLOY folder and run:
+   .\.venv\Scripts\python.exe -m compileall -q app
+   .\.venv\Scripts\python.exe -m pytest -q
+   .\.venv\Scripts\python.exe -m uvicorn app.main:app --reload
+5. Open http://127.0.0.1:8000
+
+No dependency reinstall is required for this update. Keep the pure-Python SQLAlchemy installation already working in your virtual environment.
+
+Weather privacy:
+- Weather is not loaded until the user clicks Enable location.
+- The browser asks for location permission. If denied, the dashboard continues to work without weather.
+- Weather values come from Open-Meteo and require an internet connection.
+
+Current verification performed on this build:
+- Python compileall passed.
+- Existing automated test suite: 2 passed.
+- Signup -> personalised dashboard -> logout flow passed using FastAPI TestClient.
+- Legacy SQLite users-table migration to display_name passed.
+
+Scope note:
+- The login animation is a visual password-entry treatment, not real OTP or multi-factor authentication.
+- The current THRYVEX product still does not have a deployed Windows monitoring agent; roadmap items remain labelled as planned.

@@ -1,0 +1,12 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{% block title %}THRYVEX — Infrastructure Intelligence{% endblock %}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@1,500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/site.css"></head>
+<body class="{% block bodyclass %}{% endblock %}">
+<div class="grain"></div>
+<header class="topbar"><a class="brand" href="/"><span class="brand-mark">T</span><span>THRYVEX<small>INFRASTRUCTURE INTELLIGENCE</small></span></a>
+<nav><a href="/#platform">Platform</a><a href="/#infrastructure">Infrastructure</a>{% if user %}<a href="/console">Command centre</a><form action="/logout" method="post" class="inline"><button class="nav-cta" type="submit">Sign out</button></form>{% else %}<a href="/login">Log in</a><a class="nav-cta" href="/signup">Get access <span>↗</span></a>{% endif %}</nav></header>
+{% block content %}{% endblock %}
+<script src="/static/site.js"></script>{% block scripts %}{% endblock %}
+</body></html>

@@ -1,0 +1,209 @@
+import os, re, time, secrets
+from datetime import datetime, timezone
+from pathlib import Path
+from fastapi import FastAPI, Request, Form, HTTPException
+from fastapi.responses import HTMLResponse, RedirectResponse
+from fastapi.staticfiles import StaticFiles
+from fastapi.templating import Jinja2Templates
+from starlette.middleware.sessions import SessionMiddleware
+from sqlalchemy import select
+from authlib.integrations.starlette_client import OAuth
+import psutil
+from .database import init_db, SessionLocal, DATA_DIR
+from .models import User, Connection, OAuthAccount
+from .security import hash_password, verify_password, SecretBox
+from .connectors import SUPPORTED, endpoint_hint, test_connection
+
+SESSION_SECRET = os.getenv("THRYVEX_SESSION_SECRET", "").strip()
+IS_PRODUCTION = bool(os.getenv("RENDER")) or os.getenv("THRYVEX_ENV") == "production"
+if IS_PRODUCTION and len(SESSION_SECRET) < 32:
+    raise RuntimeError("Set THRYVEX_SESSION_SECRET to a random value of at least 32 characters.")
+if not SESSION_SECRET:
+    SESSION_SECRET = "local-development-only-change-before-deployment"
+
+app = FastAPI(title="THRYVEX Infrastructure Intelligence", version="0.3.0")
+# OAuth / OpenID Connect configuration
+oauth = OAuth()
+
+OAUTH_PROVIDERS = {
+    "google": {
+        "prefix": "GOOGLE",
+        "metadata": "https://accounts.google.com/.well-known/openid-configuration",
+        "scope": "openid email profile",
+    },
+    "microsoft": {
+        "prefix": "MICROSOFT",
+        "metadata": "https://login.microsoftonline.com/common/v2.0/.well-known/openid-configuration",
+        "scope": "openid email profile",
+    },
+    "apple": {
+        "prefix": "APPLE",
+        "metadata": "https://appleid.apple.com/.well-known/openid-configuration",
+        "scope": "openid email name",
+    },
+}
+
+for provider_name, config in OAUTH_PROVIDERS.items():
+    prefix = config["prefix"]
+    client_id = os.getenv(f"{prefix}_CLIENT_ID", "").strip()
+    client_secret = os.getenv(f"{prefix}_CLIENT_SECRET", "").strip()
+
+    if client_id and client_secret:
+        oauth.register(
+            name=provider_name,
+            client_id=client_id,
+            client_secret=client_secret,
+            server_metadata_url=config["metadata"],
+            client_kwargs={"scope": config["scope"]},
+        )
+app.add_middleware(
+    SessionMiddleware,
+    secret_key=SESSION_SECRET,
+    same_site="lax",
+    https_only=IS_PRODUCTION,
+)
+app.mount("/static", StaticFiles(directory=Path(__file__).parent / "static"), name="static")
+templates = Jinja2Templates(directory=Path(__file__).parent / "templates")
+box = SecretBox(DATA_DIR)
+STARTED = time.time()
+
+@app.on_event("startup")
+def startup(): init_db()
+
+def current_user(request: Request):
+    uid = request.session.get("uid")
+    if not uid: return None
+    with SessionLocal() as db: return db.get(User, uid)
+
+def page(request, name, **ctx):
+    user = current_user(request)
+    return templates.TemplateResponse(
+        request=request,
+        name=name,
+        context={"user": user, **ctx},
+    )
+
+@app.get("/", response_class=HTMLResponse)
+def home(request: Request): return page(request, "landing.html")
+
+@app.get("/signup", response_class=HTMLResponse)
+def signup_page(request: Request): return page(request, "auth.html", mode="signup", error=None)
+
+@app.post("/signup")
+def signup(request: Request, display_name: str = Form(...), email: str = Form(...), password: str = Form(...)):
+    display_name = " ".join(display_name.strip().split())
+    email = email.strip().lower()
+    if not display_name or len(display_name) > 120: return page(request, "auth.html", mode="signup", error="Enter your name (up to 120 characters).")
+    if not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", email): return page(request, "auth.html", mode="signup", error="Enter a valid email.")
+    if len(password) < 12: return page(request, "auth.html", mode="signup", error="Use at least 12 characters.")
+    with SessionLocal() as db:
+        if db.scalar(select(User).where(User.email == email)):
+            return page(request, "auth.html", mode="signup", error="An account with that email already exists.")
+        user = User(display_name=display_name, email=email, password_hash=hash_password(password)); db.add(user); db.commit(); db.refresh(user)
+        request.session["uid"] = user.id
+    return RedirectResponse("/console", status_code=303)
+
+@app.get("/login", response_class=HTMLResponse)
+def login_page(request: Request): return page(request, "auth.html", mode="login", error=None)
+
+@app.post("/login")
+def login(request: Request, email: str = Form(...), password: str = Form(...)):
+    with SessionLocal() as db:
+        user = db.scalar(select(User).where(User.email == email.strip().lower()))
+        if not user or not verify_password(password, user.password_hash):
+            return page(request, "auth.html", mode="login", error="Email or password is incorrect.")
+        request.session.clear(); request.session["uid"] = user.id
+    return RedirectResponse("/console", status_code=303)
+
+@app.post("/logout")
+def logout(request: Request):
+    request.session.clear()
+    return RedirectResponse("/", status_code=303)
+
+@app.get("/console", response_class=HTMLResponse)
+def console(request: Request):
+    user = current_user(request)
+
+    if user is None:
+        return RedirectResponse("/login", status_code=303)
+
+    display_name = user.display_name or user.email.split("@")[0]
+
+    return page(
+        request,
+        "console.html",
+        display_name=display_name
+    )
+
+@app.get("/api/health")
+def health():
+    return {"status":"ok","service":"THRYVEX","version":app.version,"uptime_seconds":round(time.time()-STARTED)}
+
+@app.get("/api/metrics/local")
+def local_metrics(request: Request):
+    if not current_user(request): raise HTTPException(401, "Sign in required")
+    vm = psutil.virtual_memory(); disk = psutil.disk_usage(str(DATA_DIR.anchor or "/"))
+    return {"source":"local_thryvex_host","cpu_percent":psutil.cpu_percent(interval=0.25),"memory_percent":vm.percent,
+            "memory_used_gb":round(vm.used/1024**3,2),"memory_total_gb":round(vm.total/1024**3,2),
+            "disk_percent":disk.percent,"uptime_seconds":round(time.time()-psutil.boot_time()),
+            "sampled_at":datetime.now(timezone.utc).isoformat()}
+
+def owned_connection(db, uid, cid):
+    item = db.get(Connection, cid)
+    if not item or item.owner_id != uid: raise HTTPException(404, "Connection not found")
+    return item
+
+@app.get("/api/connections")
+def list_connections(request: Request):
+    user = current_user(request)
+    if not user: raise HTTPException(401, "Sign in required")
+    with SessionLocal() as db:
+        rows = db.scalars(select(Connection).where(Connection.owner_id == user.id).order_by(Connection.id.desc())).all()
+        return [{"id":x.id,"name":x.name,"kind":x.kind,"endpoint":x.endpoint_hint,"status":x.status,
+                 "last_checked":x.last_checked.isoformat() if x.last_checked else None} for x in rows]
+
+@app.post("/api/connections")
+async def add_connection(request: Request):
+    user = current_user(request)
+    if not user: raise HTTPException(401, "Sign in required")
+    data = await request.json()
+    name, kind, uri = str(data.get("name","")).strip(), str(data.get("kind","")).lower(), str(data.get("uri","")).strip()
+    if not name or len(name)>120: raise HTTPException(400,"Connection name is required (max 120 characters).")
+    if kind not in SUPPORTED: raise HTTPException(400,"Unsupported database type.")
+    if not uri or len(uri)>2048: raise HTTPException(400,"A valid connection URI is required.")
+    with SessionLocal() as db:
+        row = Connection(owner_id=user.id,name=name,kind=kind,endpoint_hint=endpoint_hint(uri),secret_ciphertext=box.encrypt(uri))
+        db.add(row); db.commit(); db.refresh(row)
+        return {"id":row.id,"name":row.name,"kind":row.kind,"endpoint":row.endpoint_hint,"status":row.status}
+
+@app.post("/api/connections/{cid}/test")
+def check_connection(cid: int, request: Request):
+    user = current_user(request)
+    if not user: raise HTTPException(401,"Sign in required")
+    with SessionLocal() as db:
+        row = owned_connection(db,user.id,cid)
+        try:
+            result = test_connection(row.kind, box.decrypt(row.secret_ciphertext))
+            row.status = "connected"
+        except Exception as exc:
+            result = {"ok":False,"message":str(exc)}
+            row.status = "error"
+        row.last_checked = datetime.now(timezone.utc); db.commit()
+        return {**result,"status":row.status,"checked_at":row.last_checked}
+
+@app.delete("/api/connections/{cid}")
+def delete_connection(cid: int, request: Request):
+    user = current_user(request)
+    if not user: raise HTTPException(401,"Sign in required")
+    with SessionLocal() as db:
+        row=owned_connection(db,user.id,cid); db.delete(row); db.commit()
+    return {"deleted":True}
+
+@app.get("/api/overview")
+def overview(request: Request):
+    user = current_user(request)
+    if not user: raise HTTPException(401,"Sign in required")
+    with SessionLocal() as db:
+        rows=db.scalars(select(Connection).where(Connection.owner_id==user.id)).all()
+    return {"connections":len(rows),"connected":sum(x.status=="connected" for x in rows),
+            "errors":sum(x.status=="error" for x in rows),"planned_integrations":["Windows remote agent","Linux remote agent","AWS","Azure","Google Cloud","Docker","Kubernetes"]}

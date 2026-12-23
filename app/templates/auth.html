@@ -1,0 +1,361 @@
+
+{% extends "base.html" %}
+
+{% block title %}{% if mode == 'signup' %}Create your workspace{% else %}Secure sign in{% endif %} — THRYVEX{% endblock %}
+{% block bodyclass %}auth-page{% endblock %}
+
+{% block content %}
+<main class="auth-experience">
+
+  <!-- LEFT SIDE: BRAND EXPERIENCE -->
+  <section class="auth-world">
+    <div class="auth-world-video" aria-hidden="true">
+      <div class="auth-world-grid"></div>
+      <div class="auth-world-glow"></div>
+      <div id="authScene" class="auth-monolith"></div>
+    </div>
+
+    <a class="auth-brand" href="/">
+      <span class="brand-mark">T</span>
+      <span>THRYVEX<small>PRIVATE INFRASTRUCTURE</small></span>
+    </a>
+
+    <div class="auth-world-copy">
+      <span class="eyebrow"><i></i> SECURE ACCESS NODE / 01</span>
+      <h1>Access the<br><em>operational layer.</em></h1>
+      <p>
+        One secure entry point to your infrastructure intelligence workspace.
+      </p>
+    </div>
+
+    <div class="auth-world-footer">
+      <span>SESSION ENCRYPTION / ENABLED</span>
+      <span>THRYVEX ACCESS CONTROL</span>
+      <span>01 — PRIVATE NODE</span>
+    </div>
+  </section>
+
+  <!-- RIGHT SIDE: AUTHENTICATION -->
+  <section class="auth-form-side">
+
+    <div class="auth-form-top">
+      <span>THRYVEX / ACCOUNT</span>
+      <a href="/">BACK TO WEBSITE ↗</a>
+    </div>
+
+    <div
+      class="auth-card-stage {% if mode == 'signup' %}is-flipped{% endif %}"
+      id="authCardStage"
+    >
+
+      <div class="auth-flip-card">
+
+        <!-- LOGIN FACE -->
+        <section class="auth-card-face auth-card-login" aria-label="Log in">
+
+          <div class="auth-card-brand">
+            <span class="auth-mini-mark">T</span>
+            <div>
+              <b>THRYVEX</b>
+              <small>SECURE WORKSPACE</small>
+            </div>
+            <span class="auth-card-status"><i></i> ENCRYPTED</span>
+          </div>
+
+          <div class="auth-card-kicker">PRIVATE ACCESS / 01</div>
+
+          <h2>Welcome<br><em>back.</em></h2>
+
+          <p class="auth-card-intro">
+            Your operational layer is ready when you are.
+          </p>
+
+          {% if error and mode == 'login' %}
+          <div class="error auth-error">{{ error }}</div>
+          {% endif %}
+
+          <form method="post" action="/login" class="auth-fields">
+
+            <label>
+              EMAIL ADDRESS
+              <input
+                name="email"
+                type="email"
+                autocomplete="email"
+                placeholder="you@company.com"
+                required
+              >
+            </label>
+
+            <label>
+              PASSWORD
+              <div class="password-wrap">
+                <input
+                  id="loginPassword"
+                  name="password"
+                  type="password"
+                  autocomplete="current-password"
+                  placeholder="Enter your password"
+                  required
+                >
+                <button
+                  type="button"
+                  class="password-toggle"
+                  data-toggle-password="loginPassword"
+                  aria-label="Show password"
+                >◉</button>
+              </div>
+            </label>
+
+            <div class="auth-input-hint">
+              <span class="auth-dots">
+                <i></i><i></i><i></i><i></i><i></i><i></i>
+              </span>
+              <span>Protected sign-in</span>
+            </div>
+
+            <button class="auth-glass-submit" type="submit">
+              <span>Enter workspace</span>
+              <b>↗</b>
+            </button>
+
+          </form>
+
+          <div class="auth-divider"><span>OR CONTINUE WITH</span></div>
+
+          <div class="auth-social-buttons">
+
+            <a href="/auth/google/start" class="auth-social-button" aria-label="Continue with Google">
+              <span class="social-google">G</span>
+              <span>Google</span>
+            </a>
+
+            <a href="/auth/apple/start" class="auth-social-button" aria-label="Continue with Apple">
+              <span class="social-apple">●</span>
+              <span>Apple</span>
+            </a>
+
+            <a href="/auth/microsoft/start" class="auth-social-button" aria-label="Continue with Microsoft">
+              <span class="social-microsoft">⊞</span>
+              <span>Microsoft</span>
+            </a>
+
+          </div>
+
+          <p class="auth-flip-prompt">
+            New to THRYVEX?
+            <a href="/signup" data-flip-to="signup">
+              Create an account <span>↗</span>
+            </a>
+          </p>
+
+          <div class="auth-card-foot">
+            <span>PRIVATE BY DESIGN</span>
+            <span>THRYVEX ACCESS CONTROL</span>
+          </div>
+
+        </section>
+
+        <!-- SIGNUP FACE -->
+        <section class="auth-card-face auth-card-signup" aria-label="Create account">
+
+          <div class="auth-card-brand">
+            <span class="auth-mini-mark">T</span>
+            <div>
+              <b>THRYVEX</b>
+              <small>NEW WORKSPACE</small>
+            </div>
+            <span class="auth-card-status"><i></i> ENCRYPTED</span>
+          </div>
+
+          <div class="auth-card-kicker">WORKSPACE REGISTRATION / 02</div>
+
+          <h2>Build your<br><em>command centre.</em></h2>
+
+          <p class="auth-card-intro">
+            Create your private infrastructure workspace.
+          </p>
+
+          {% if error and mode == 'signup' %}
+          <div class="error auth-error">{{ error }}</div>
+          {% endif %}
+
+          <form
+            method="post"
+            action="/signup"
+            class="auth-fields"
+            id="signupForm"
+          >
+
+            <label>
+              YOUR NAME
+              <input
+                name="display_name"
+                type="text"
+                autocomplete="name"
+                placeholder="How should we address you?"
+                maxlength="120"
+                required
+              >
+            </label>
+
+            <label>
+              EMAIL ADDRESS
+              <input
+                name="email"
+                type="email"
+                autocomplete="email"
+                placeholder="you@company.com"
+                required
+              >
+            </label>
+
+            <label>
+              CREATE PASSWORD
+              <div class="password-wrap">
+                <input
+                  id="signupPassword"
+                  name="password"
+                  type="password"
+                  autocomplete="new-password"
+                  placeholder="At least 12 characters"
+                  minlength="12"
+                  required
+                >
+                <button
+                  type="button"
+                  class="password-toggle"
+                  data-toggle-password="signupPassword"
+                  aria-label="Show password"
+                >◉</button>
+              </div>
+            </label>
+
+            <div class="strength-wrap">
+              <div class="strength-track">
+                <i></i><i></i><i></i><i></i>
+              </div>
+              <span id="strengthLabel">
+                PASSWORD STRENGTH <b>—</b>
+              </span>
+            </div>
+
+            <button class="auth-glass-submit" type="submit">
+              <span>Create secure workspace</span>
+              <b>↗</b>
+            </button>
+
+          </form>
+
+          <p class="auth-flip-prompt">
+            Already have an account?
+            <a href="/login" data-flip-to="login">
+              Log in <span>↗</span>
+            </a>
+          </p>
+
+          <div class="auth-card-foot">
+            <span>PRIVATE BY DESIGN</span>
+            <span>THRYVEX ACCESS CONTROL</span>
+          </div>
+
+        </section>
+
+      </div>
+    </div>
+
+    <div class="auth-form-bottom">
+      <span>THRYVEX © 2026</span>
+      <span>YOUR SYSTEMS. IN CLEAR VIEW.</span>
+    </div>
+
+  </section>
+</main>
+{% endblock %}
+
+{% block scripts %}
+<script type="module" src="/static/auth-scene.js"></script>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+
+  const stage = document.getElementById("authCardStage");
+
+  // LOGIN / SIGNUP FLIP
+  document.querySelectorAll("[data-flip-to]").forEach(link => {
+    link.addEventListener("click", event => {
+      event.preventDefault();
+
+      const destination = link.dataset.flipTo;
+
+      if (destination === "signup") {
+        stage.classList.add("is-flipped");
+      } else {
+        stage.classList.remove("is-flipped");
+      }
+
+      const newUrl = destination === "signup" ? "/signup" : "/login";
+      window.history.replaceState({}, "", newUrl);
+    });
+  });
+
+  // PASSWORD VISIBILITY
+  document.querySelectorAll("[data-toggle-password]").forEach(button => {
+    button.addEventListener("click", () => {
+      const input = document.getElementById(
+        button.dataset.togglePassword
+      );
+
+      if (!input) return;
+
+      const visible = input.type === "password";
+      input.type = visible ? "text" : "password";
+
+      button.setAttribute(
+        "aria-label",
+        visible ? "Hide password" : "Show password"
+      );
+    });
+  });
+
+  // PASSWORD STRENGTH
+  const password = document.getElementById("signupPassword");
+  const strengthLabel = document.getElementById("strengthLabel");
+  const strengthBars = document.querySelectorAll(".strength-track i");
+
+  if (password && strengthLabel) {
+    password.addEventListener("input", () => {
+
+      const value = password.value;
+      let score = 0;
+
+      if (value.length >= 12) score++;
+      if (/[a-z]/.test(value) && /[A-Z]/.test(value)) score++;
+      if (/[0-9]/.test(value)) score++;
+      if (/[^A-Za-z0-9]/.test(value)) score++;
+
+      const labels = [
+        "WEAK",
+        "FAIR",
+        "GOOD",
+        "STRONG",
+        "VERY STRONG"
+      ];
+
+      strengthLabel.innerHTML =
+        "PASSWORD STRENGTH <b>" +
+        (value.length ? labels[score] : "—") +
+        "</b>";
+
+      strengthBars.forEach((bar, index) => {
+        bar.classList.toggle(
+          "active",
+          index < score
+        );
+      });
+    });
+  }
+
+});
+</script>
+{% endblock %}

@@ -1,0 +1,11 @@
+THRYVEX cinematic media asset
+--------------------------------
+The landing page is wired for:
+  app/static/media/thryvex-hero.mp4
+
+The uploaded WhatsApp file is a screen recording used as a visual reference. It is
+not copied into the hero because it contains the reference website UI, not clean
+background footage. Until a licensed/owned clean MP4 is added at the path above,
+the page uses the designed poster and the procedural Three.js infrastructure scene.
+Recommended source: an owned or properly licensed 8–15 second 1920x1080 H.264 MP4,
+without text, logos, watermarks or embedded UI. Keep it muted, loopable and compressed.

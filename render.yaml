@@ -1,0 +1,27 @@
+services:
+  - type: web
+    name: thryvex
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.8
+      - key: THRYVEX_ENV
+        value: production
+      - key: THRYVEX_SESSION_SECRET
+        generateValue: true
+      - key: THRYVEX_ENCRYPTION_KEY
+        generateValue: true
+      - key: DATABASE_URL
+        fromDatabase:
+          name: thryvex-db
+          property: connectionString
+
+databases:
+  - name: thryvex-db
+    plan: free
+    databaseName: thryvex
+    user: thryvex

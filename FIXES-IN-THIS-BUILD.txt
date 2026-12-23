@@ -1,0 +1,8 @@
+THRYVEX maintenance patch
+
+1. Updated Jinja2Templates.TemplateResponse to the request/name/context calling convention.
+2. Made THRYVEX_ENCRYPTION_KEY compatible with Render generateValue secrets by deriving a stable Fernet key when the supplied value is not already a Fernet key. Keep this environment secret unchanged after deployment or encrypted connection strings cannot be decrypted.
+3. Removed duplicate psycopg dependency line.
+4. Added a VS Code workspace interpreter hint for the Windows .venv. If Pylance still shows unresolved imports, use Python: Select Interpreter and choose .venv\Scripts\python.exe, then Python: Restart Language Server.
+
+Validation performed in the packaging environment: compileall, pytest, app import and basic route smoke checks. Your Windows Application Control restriction may still require the pure-Python SQLAlchemy installation workaround locally.

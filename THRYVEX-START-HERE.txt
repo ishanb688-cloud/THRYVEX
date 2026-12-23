@@ -1,0 +1,15 @@
+THRYVEX — CINEMATIC REBUILD 02
+
+1. Extract the THRYVEX folder.
+2. Open PowerShell in that folder.
+3. Run:
+   py -m venv .venv
+   .\.venv\Scripts\Activate.ps1
+   py -m pip install --upgrade pip
+   py -m pip install -r requirements.txt
+   Copy-Item .env.example .env
+   py -m uvicorn app.main:app --reload
+4. Open http://127.0.0.1:8000
+
+The cinematic 3D scenes load Three.js from jsDelivr and therefore need internet access and WebGL support.
+Read BUILD-STATUS.md for implemented features, verification and limitations.

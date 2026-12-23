@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block bodyclass %}landing{% endblock %}
+{% block content %}
+<main>
+<section class="cinema-hero" id="top">
+  <div class="cinema-media" aria-hidden="true">
+    <video class="cinema-video" autoplay muted loop playsinline preload="metadata" poster="/static/media/hero-poster.svg">
+      <source src="/static/media/thryvex-hero.mp4" type="video/mp4">
+    </video>
+    <div class="cinema-video-shade"></div>
+    <div id="scene3d" class="cinema-scene3d"></div>
+  </div>
+  <div class="cinema-topline"><span>THRYVEX / INFRASTRUCTURE INTELLIGENCE</span><span>OBSERVE · UNDERSTAND · CONTROL</span></div>
+  <div class="cinema-copy">
+    <div class="eyebrow"><i></i> VISIBILITY FOR THE SYSTEMS THAT RUN YOUR BUSINESS</div>
+    <h1>SEE WHAT<br>RUNS <em>BENEATH.</em></h1>
+    <p>One operational view across your servers, databases and connected infrastructure. Know what is running. Know what is changing. Know where to look.</p>
+    <div class="hero-actions"><a class="button paper" href="/signup">Enter THRYVEX <span>↗</span></a><a class="cinema-link" href="#platform">Explore the platform <span>↓</span></a></div>
+  </div>
+  <div class="cinema-index"><span>01 / 04</span><span>THE INFRASTRUCTURE LAYER</span><span class="scroll-mark">SCROLL TO EXPLORE ↓</span></div>
+  <div class="cinema-side-note">COMPUTE / DATA / NETWORK / SECURITY</div>
+</section>
+<section class="ticker"><div>PROCESS INTELLIGENCE <b>✳</b> SERVICE VISIBILITY <b>✳</b> DATABASE HEALTH <b>✳</b> INFRASTRUCTURE SIGNALS <b>✳</b> PROCESS INTELLIGENCE</div></section>
+<section class="manifesto section" id="platform"><div class="section-index">01 — THE PLATFORM</div><div><p class="kicker">COMPLEXITY, MADE VISIBLE</p><h2>Your infrastructure<br>is a <em>living system.</em></h2></div><p class="manifesto-text">THRYVEX brings your operational environment into focus. Build an inventory, verify connectivity and develop a clearer picture of the systems that matter.</p></section>
+<section class="feature-grid" id="infrastructure">
+<article class="feature feature-dark"><div class="feature-meta">01 / COMPUTE</div><div class="feature-art server-art"><div class="server-stack"><i></i><i></i><i></i><i></i></div><div class="light-beam"></div></div><h3>Know every<br>machine.</h3><p>Build an inventory of the infrastructure you manage. Windows process and service monitoring requires a separate endpoint agent and is not yet active in this web build.</p><span class="feature-tag">WINDOWS · LINUX · CLOUD</span></article>
+<article class="feature feature-paper"><div class="feature-meta">02 / DATA</div><div class="feature-art data-art"><div class="data-disc"></div><div class="data-orbit"></div><div class="data-dot"></div></div><h3>Understand<br>your data layer.</h3><p>Register database endpoints, verify connectivity and keep an encrypted record of infrastructure ownership.</p><span class="feature-tag">POSTGRES · MYSQL · MONGO · REDIS</span></article>
+<article class="feature feature-orange"><div class="feature-meta">03 / SIGNAL</div><div class="feature-art signal-art"><div class="signal-wave"></div><div class="signal-wave wave2"></div><div class="signal-cross">+</div></div><h3>Find the<br>signal in noise.</h3><p>Bring verified health checks and security events into a consistent operational workflow, with clear provenance for every reading.</p><span class="feature-tag">OBSERVE · INVESTIGATE · RESPOND</span></article>
+</section>
+<section class="closing"><div class="closing-kicker">THRYVEX / START HERE</div><h2>Make the invisible<br><em>understandable.</em></h2><a class="button paper" href="/signup">Create your workspace <span>↗</span></a><div class="closing-bottom"><span>THRYVEX © 2026</span><span>INFRASTRUCTURE INTELLIGENCE</span><span>BUILT TO SEE MORE.</span></div></section>
+</main>
+{% endblock %}
+{% block scripts %}<script type="module" src="/static/scene.js"></script>{% endblock %}
