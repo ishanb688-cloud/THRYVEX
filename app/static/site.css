@@ -164,3 +164,19 @@ nav{gap:42px;font-size:10px}
 @media(max-width:900px){.auth-form-side{min-height:760px}.auth-card-stage{height:660px}.welcome-strip{flex-direction:column}.weather-card{width:100%;max-width:none}.console-heading{align-items:flex-start;gap:14px}.console-heading .button{white-space:nowrap}}
 @media(max-width:560px){.auth-form-side{padding:22px 16px;min-height:760px}.auth-card-stage{height:670px}.auth-card-face{padding:24px 20px;border-radius:22px}.auth-card-foot{left:20px;right:20px;font-size:6px}.auth-card-status{font-size:6px}.auth-card-signup .auth-card-face h2{font-size:43px}.welcome-copy h1{font-size:43px}.console-heading{flex-direction:column}.console-heading .button{width:100%}}
 @media(prefers-reduced-motion:reduce){.auth-flip-card,.auth-dots i,.strength-track i{animation:none;transition:none}}
+
+
+/* Operator authentication provider buttons */
+.operator-auth{position:relative;z-index:2;margin-top:22px}
+.operator-auth-heading{margin-bottom:14px}
+.operator-auth-heading h3{margin:0 0 5px;color:#f1f4f4;font:700 17px/1.25 var(--sans);letter-spacing:-.025em}
+.operator-auth-heading p{margin:0;color:#aab9c0;font:12px/1.5 var(--sans)}
+.auth-social-buttons{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.auth-social-button{min-width:0;min-height:48px;display:flex;align-items:center;justify-content:center;gap:9px;padding:0 10px;border:1px solid #8299a94a;border-radius:13px;background:linear-gradient(145deg,#172435b8,#101b2bb8);color:#e8eef2;text-decoration:none;font:700 12px var(--sans);transition:border-color .2s,background .2s,transform .2s,box-shadow .2s}
+.auth-social-button:hover{border-color:#8fd5e2a6;background:linear-gradient(145deg,#20384abf,#14283abf);transform:translateY(-2px);box-shadow:0 8px 22px #07121e70}
+.auth-social-button:focus-visible{outline:2px solid #8ed2df;outline-offset:3px}
+.social-google{font:800 20px Arial,sans-serif;background:conic-gradient(from -45deg,#4285f4 0 25%,#34a853 25% 48%,#fbbc05 48% 70%,#ea4335 70%);background-clip:text;-webkit-background-clip:text;color:transparent}
+.social-apple{width:19px;height:21px;flex:none}
+.social-microsoft{width:17px;height:17px;display:grid;grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(2,1fr);gap:2px;flex:none}
+.social-microsoft i:nth-child(1){background:#f35325}.social-microsoft i:nth-child(2){background:#81bc06}.social-microsoft i:nth-child(3){background:#05a6f0}.social-microsoft i:nth-child(4){background:#ffba08}
+@media(max-width:560px){.operator-auth{margin-top:18px}.operator-auth-heading h3{font-size:15px}.operator-auth-heading p{font-size:11px}.auth-social-buttons{gap:7px}.auth-social-button{gap:6px;padding:0 6px;font-size:10px;min-height:45px}}
