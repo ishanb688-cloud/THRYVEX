@@ -180,3 +180,10 @@ nav{gap:42px;font-size:10px}
 .social-microsoft{width:17px;height:17px;display:grid;grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(2,1fr);gap:2px;flex:none}
 .social-microsoft i:nth-child(1){background:#f35325}.social-microsoft i:nth-child(2){background:#81bc06}.social-microsoft i:nth-child(3){background:#05a6f0}.social-microsoft i:nth-child(4){background:#ffba08}
 @media(max-width:560px){.operator-auth{margin-top:18px}.operator-auth-heading h3{font-size:15px}.operator-auth-heading p{font-size:11px}.auth-social-buttons{gap:7px}.auth-social-button{gap:6px;padding:0 6px;font-size:10px;min-height:45px}}
+
+/* Operator authentication sits above email/password on the login face */
+.auth-card-login .operator-auth{margin:0 0 18px}
+.auth-card-login .operator-auth-heading h3{font-size:17px}
+.auth-card-login .auth-social-button{font-family:var(--sans);cursor:pointer}
+.operator-auth-message{margin:10px 0 0;padding:9px 11px;border:1px solid #d8a56a66;border-radius:9px;background:#8b63301f;color:#f0d4a8;font:11px/1.45 var(--sans)}
+.operator-auth-message[hidden]{display:none}
