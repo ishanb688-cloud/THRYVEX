@@ -187,3 +187,8 @@ nav{gap:42px;font-size:10px}
 .auth-card-login .auth-social-button{font-family:var(--sans);cursor:pointer}
 .operator-auth-message{margin:10px 0 0;padding:9px 11px;border:1px solid #d8a56a66;border-radius:9px;background:#8b63301f;color:#f0d4a8;font:11px/1.45 var(--sans)}
 .operator-auth-message[hidden]{display:none}
+
+/* Give the login card enough vertical room for the provider row above credentials */
+.auth-card-stage{height:760px}
+@media(max-width:900px){.auth-form-side{min-height:860px}.auth-card-stage{height:760px}}
+@media(max-width:560px){.auth-form-side{min-height:880px}.auth-card-stage{height:790px}}
