@@ -104,7 +104,7 @@ async def oauth_callback(request: Request, provider: str):
 
     try:
         callback_url = f"{THRYVEX_BASE_URL}/auth/{provider}/callback"
-        token = await client.authorize_access_token(request, redirect_uri=callback_url)
+        token = await client.authorize_access_token(request)
         identity = token.get("userinfo")
         if not identity:
             identity = await client.userinfo(token=token)
