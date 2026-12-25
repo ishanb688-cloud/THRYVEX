@@ -36,12 +36,9 @@ OAUTH_PROVIDERS = {
         "metadata": "https://login.microsoftonline.com/common/v2.0/.well-known/openid-configuration",
         "scope": "openid email profile",
     },
-    "apple": {
-        "prefix": "APPLE",
-        "metadata": "https://appleid.apple.com/.well-known/openid-configuration",
-        "scope": "openid email name",
-    },
 }
+
+THRYVEX_BASE_URL = os.getenv("THRYVEX_BASE_URL", "https://thryvex.onrender.com").strip().rstrip("/")
 
 for provider_name, config in OAUTH_PROVIDERS.items():
     prefix = config["prefix"]
@@ -82,6 +79,94 @@ def page(request, name, **ctx):
         name=name,
         context={"user": user, **ctx},
     )
+
+@app.get("/auth/{provider}/start")
+async def oauth_start(request: Request, provider: str):
+    if provider not in OAUTH_PROVIDERS:
+        raise HTTPException(404, "Identity provider not supported.")
+
+    client = oauth.create_client(provider)
+    if client is None:
+        return RedirectResponse(f"/login?oauth_error={provider}_not_configured", status_code=303)
+
+    callback_url = f"{THRYVEX_BASE_URL}/auth/{provider}/callback"
+    return await client.authorize_redirect(request, callback_url)
+
+
+@app.get("/auth/{provider}/callback")
+async def oauth_callback(request: Request, provider: str):
+    if provider not in OAUTH_PROVIDERS:
+        raise HTTPException(404, "Identity provider not supported.")
+
+    client = oauth.create_client(provider)
+    if client is None:
+        return RedirectResponse(f"/login?oauth_error={provider}_not_configured", status_code=303)
+
+    try:
+        callback_url = f"{THRYVEX_BASE_URL}/auth/{provider}/callback"
+        token = await client.authorize_access_token(request, redirect_uri=callback_url)
+        identity = token.get("userinfo")
+        if not identity:
+            identity = await client.userinfo(token=token)
+
+        provider_user_id = str(identity.get("sub") or "").strip()
+        email = str(identity.get("email") or identity.get("preferred_username") or "").strip().lower()
+        display_name = str(identity.get("name") or identity.get("given_name") or "").strip()
+
+        if not provider_user_id or not re.fullmatch(r"[^@\\s]+@[^@\\s]+\\.[^@\\s]+", email):
+            return RedirectResponse("/login?oauth_error=profile_incomplete", status_code=303)
+
+        # Google explicitly supplies email_verified. Microsoft OIDC identities are
+        # accepted by their stable subject; never use a matching email to silently
+        # take over an existing password-based account.
+        if provider == "google" and identity.get("email_verified") is not True:
+            return RedirectResponse("/login?oauth_error=email_unverified", status_code=303)
+
+        with SessionLocal() as db:
+            linked = db.scalar(
+                select(OAuthAccount).where(
+                    OAuthAccount.provider == provider,
+                    OAuthAccount.provider_user_id == provider_user_id,
+                )
+            )
+
+            if linked:
+                user = db.get(User, linked.user_id)
+                if user is None:
+                    return RedirectResponse("/login?oauth_error=account_unavailable", status_code=303)
+            else:
+                existing_user = db.scalar(select(User).where(User.email == email))
+                if existing_user:
+                    return RedirectResponse("/login?oauth_error=account_exists", status_code=303)
+
+                if not display_name:
+                    display_name = email.split("@", 1)[0][:120]
+
+                user = User(
+                    display_name=display_name[:120],
+                    email=email,
+                    password_hash=hash_password(secrets.token_urlsafe(48)),
+                )
+                db.add(user)
+                db.flush()
+                db.add(OAuthAccount(
+                    user_id=user.id,
+                    provider=provider,
+                    provider_user_id=provider_user_id,
+                    email=email,
+                ))
+                db.commit()
+                db.refresh(user)
+
+            request.session.clear()
+            request.session["uid"] = user.id
+
+        return RedirectResponse("/console", status_code=303)
+
+    except Exception:
+        # Do not expose provider tokens or internal exception details to the browser.
+        return RedirectResponse("/login?oauth_error=authentication_failed", status_code=303)
+
 
 @app.get("/", response_class=HTMLResponse)
 def home(request: Request): return page(request, "landing.html")
