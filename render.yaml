@@ -11,6 +11,8 @@ services:
         value: 3.12.8
       - key: THRYVEX_ENV
         value: production
+      - key: THRYVEX_BASE_URL
+        value: https://thryvex.onrender.com
       - key: THRYVEX_SESSION_SECRET
         generateValue: true
       - key: THRYVEX_ENCRYPTION_KEY
