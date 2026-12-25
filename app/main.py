@@ -113,7 +113,7 @@ async def oauth_callback(request: Request, provider: str):
         email = str(identity.get("email") or identity.get("preferred_username") or "").strip().lower()
         display_name = str(identity.get("name") or identity.get("given_name") or "").strip()
 
-        if not provider_user_id or not re.fullmatch(r"[^@\\s]+@[^@\\s]+\\.[^@\\s]+", email):
+        if not provider_user_id or not re.fullmatch(r"[^@\s]+@[^\s]+\.[^\s]+", email):
             return RedirectResponse("/login?oauth_error=profile_incomplete", status_code=303)
 
         # Google explicitly supplies email_verified. Microsoft OIDC identities are
