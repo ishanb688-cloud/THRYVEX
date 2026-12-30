@@ -315,19 +315,33 @@ def overview(request: Request):
 
 
 @app.get("/api/agents")
+def _utc_aware(value):
+    if value is None:
+        return None
+    # SQLite returns naive datetimes even when timezone=True; treat stored UTC
+    # values as UTC so agent status works consistently on SQLite and PostgreSQL.
+    return value.replace(tzinfo=timezone.utc) if value.tzinfo is None else value.astimezone(timezone.utc)
+
+
+def _agent_is_online(last_seen, now_utc=None):
+    seen = _utc_aware(last_seen)
+    now_value = _utc_aware(now_utc) or datetime.now(timezone.utc)
+    return bool(seen and 0 <= (now_value - seen).total_seconds() <= 180)
+
+
+@app.get("/api/agents")
 def list_agents(request: Request):
     user = current_user(request)
     if not user: raise HTTPException(401, "Sign in required")
     with SessionLocal() as db:
         rows = db.scalars(select(Agent).where(Agent.owner_id == user.id).order_by(Agent.id.desc())).all()
-        now_utc = datetime.now(timezone.utc)
         result = []
         for a in rows:
-            is_online = bool(a.last_seen and (now_utc - a.last_seen).total_seconds() <= 180)
             result.append({
-                "id": a.id, "name": a.name, "status": "online" if is_online else "offline",
-                "last_seen": a.last_seen.isoformat() if a.last_seen else None,
-                "created_at": a.created_at.isoformat() if a.created_at else None,
+                "id": a.id, "name": a.name,
+                "status": "online" if _agent_is_online(a.last_seen) else "offline",
+                "last_seen": _utc_aware(a.last_seen).isoformat() if a.last_seen else None,
+                "created_at": _utc_aware(a.created_at).isoformat() if a.created_at else None,
             })
         return result
 
@@ -412,6 +426,36 @@ async def agent_heartbeat(request: Request):
         return {"accepted": True, "agent_id": agent.id, "received_at": now_utc.isoformat()}
 
 
+@app.get("/api/agents/{agent_id}/history")
+def agent_history(agent_id: int, request: Request, limit: int = 50):
+    user = current_user(request)
+    if not user: raise HTTPException(401, "Sign in required")
+    if limit < 1 or limit > 200:
+        raise HTTPException(400, "History limit must be between 1 and 200.")
+    with SessionLocal() as db:
+        agent = db.scalar(select(Agent).where(Agent.id == agent_id, Agent.owner_id == user.id))
+        if agent is None: raise HTTPException(404, "Agent not found.")
+        samples = db.scalars(
+            select(AgentSample)
+            .where(AgentSample.agent_id == agent.id)
+            .order_by(AgentSample.sampled_at.desc())
+            .limit(limit)
+        ).all()
+        return {
+            "agent": agent.name,
+            "count": len(samples),
+            "samples": [{
+                "cpu_percent": row.cpu_percent,
+                "memory_percent": row.memory_percent,
+                "disk_percent": row.disk_percent,
+                "process_count": row.process_count,
+                "hostname": row.hostname,
+                "platform": row.platform,
+                "sampled_at": _utc_aware(row.sampled_at).isoformat(),
+            } for row in samples],
+        }
+
+
 @app.get("/api/agents/{agent_id}/latest")
 def latest_agent_sample(agent_id: int, request: Request):
     user = current_user(request)
@@ -422,7 +466,9 @@ def latest_agent_sample(agent_id: int, request: Request):
         sample = db.scalar(select(AgentSample).where(AgentSample.agent_id == agent.id).order_by(AgentSample.sampled_at.desc()).limit(1))
         if sample is None: return {"agent": agent.name, "status": agent.status, "sample": None}
         return {
-            "agent": agent.name, "status": agent.status,
+            "agent": agent.name,
+            "status": "online" if _agent_is_online(agent.last_seen) else "offline",
+            "last_seen": _utc_aware(agent.last_seen).isoformat() if agent.last_seen else None,
             "sample": {
                 "cpu_percent": sample.cpu_percent, "memory_percent": sample.memory_percent,
                 "disk_percent": sample.disk_percent, "process_count": sample.process_count,
