@@ -55,6 +55,7 @@ class Connection(Base):
     owner_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
     name: Mapped[str] = mapped_column(String(120))
     kind: Mapped[str] = mapped_column(String(30))
+    purpose: Mapped[str] = mapped_column(String(30), default="general", nullable=False)
     endpoint_hint: Mapped[str] = mapped_column(String(255), default="")
     secret_ciphertext: Mapped[str] = mapped_column(Text)
     status: Mapped[str] = mapped_column(String(30), default="not_tested")
