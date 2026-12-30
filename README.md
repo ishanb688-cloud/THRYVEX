@@ -65,3 +65,16 @@ See `DEPLOY-TO-RENDER.md`. A Render Blueprint is included in `render.yaml`. Prod
 
 ## Visual build notes
 The landing page includes a cinematic hero composition and a procedural Three.js infrastructure scene. Add a properly licensed/owned MP4 at `app/static/media/thryvex-hero.mp4` for the full-motion background; see `VIDEO-ASSET-REQUIRED.txt`. Authentication has its own split-screen access experience with a dedicated 3D scene.
+
+
+## Database architecture decision
+
+THRYVEX keeps PostgreSQL as the primary persistent database when `DATABASE_URL` is configured (as on the hosted deployment). SQLite remains the local-development fallback. Do not add multiple database engines simply because they are available:
+
+- **PostgreSQL:** source of truth for users, OAuth identities and infrastructure inventory.
+- **Redis:** consider later for short-lived cache, rate-limit counters or background-job coordination; it is not a replacement for PostgreSQL.
+- **Elasticsearch/OpenSearch:** consider only if THRYVEX gains a substantial searchable event/log corpus that PostgreSQL search cannot handle well.
+- **ClickHouse:** consider only after high-volume time-series/event analytics become a demonstrated bottleneck.
+- **Cassandra:** not justified for the current workload; it is aimed at large, distributed, write-heavy systems and would add operational cost.
+
+Current database connector support is separate from THRYVEX's own application database. Registering a Redis or MongoDB endpoint in the inventory does not make it the platform's primary storage. New database services should be introduced only with a measured requirement, migration plan and backup strategy.
