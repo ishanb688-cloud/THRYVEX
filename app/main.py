@@ -1,5 +1,5 @@
 import os, re, time, secrets, hashlib, math
-from datetime import datetime, timezone
+from datetime import datetime, timezone, timedelta
 from pathlib import Path
 from fastapi import FastAPI, Request, Form, HTTPException
 from fastapi.responses import HTMLResponse, RedirectResponse
@@ -393,8 +393,8 @@ async def agent_heartbeat(request: Request):
         # Keep a bounded 30-day history instead of allowing unbounded growth.
         db.execute(delete(AgentSample).where(
             AgentSample.agent_id == agent.id,
-            AgentSample.sampled_at < now_utc.replace(day=max(1, now_utc.day - 30))
-        )) if False else None
+            AgentSample.sampled_at < now_utc - timedelta(days=30),
+        ))
         db.commit()
         return {"accepted": True, "agent_id": agent.id, "received_at": now_utc.isoformat()}
 
