@@ -31,3 +31,7 @@ def init_db():
     if "display_name" not in columns:
         with engine.begin() as connection:
             connection.execute(text("ALTER TABLE users ADD COLUMN display_name VARCHAR(120) NOT NULL DEFAULT ''"))
+    connection_columns = {column["name"] for column in inspect(engine).get_columns("connections")}
+    if "purpose" not in connection_columns:
+        with engine.begin() as connection:
+            connection.execute(text("ALTER TABLE connections ADD COLUMN purpose VARCHAR(30) NOT NULL DEFAULT 'general'"))
