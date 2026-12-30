@@ -244,7 +244,7 @@ def list_connections(request: Request):
     if not user: raise HTTPException(401, "Sign in required")
     with SessionLocal() as db:
         rows = db.scalars(select(Connection).where(Connection.owner_id == user.id).order_by(Connection.id.desc())).all()
-        return [{"id":x.id,"name":x.name,"kind":x.kind,"endpoint":x.endpoint_hint,"status":x.status,
+        return [{"id":x.id,"name":x.name,"kind":x.kind,"purpose":x.purpose,"endpoint":x.endpoint_hint,"status":x.status,
                  "last_checked":x.last_checked.isoformat() if x.last_checked else None} for x in rows]
 
 @app.post("/api/connections")
@@ -253,13 +253,16 @@ async def add_connection(request: Request):
     if not user: raise HTTPException(401, "Sign in required")
     data = await request.json()
     name, kind, uri = str(data.get("name","")).strip(), str(data.get("kind","")).lower(), str(data.get("uri","")).strip()
+    purpose = str(data.get("purpose", "general")).strip().lower()
+    allowed_purposes = {"core", "cache", "search", "event_store", "analytics", "general"}
     if not name or len(name)>120: raise HTTPException(400,"Connection name is required (max 120 characters).")
     if kind not in SUPPORTED: raise HTTPException(400,"Unsupported database type.")
+    if purpose not in allowed_purposes: raise HTTPException(400,"Unsupported database purpose.")
     if not uri or len(uri)>2048: raise HTTPException(400,"A valid connection URI is required.")
     with SessionLocal() as db:
-        row = Connection(owner_id=user.id,name=name,kind=kind,endpoint_hint=endpoint_hint(uri),secret_ciphertext=box.encrypt(uri))
+        row = Connection(owner_id=user.id,name=name,kind=kind,purpose=purpose,endpoint_hint=endpoint_hint(uri),secret_ciphertext=box.encrypt(uri))
         db.add(row); db.commit(); db.refresh(row)
-        return {"id":row.id,"name":row.name,"kind":row.kind,"endpoint":row.endpoint_hint,"status":row.status}
+        return {"id":row.id,"name":row.name,"kind":row.kind,"purpose":row.purpose,"endpoint":row.endpoint_hint,"status":row.status}
 
 @app.post("/api/connections/{cid}/test")
 def check_connection(cid: int, request: Request):
