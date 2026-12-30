@@ -81,8 +81,8 @@ def test_connection(kind: str, uri: str) -> dict:
             raise RuntimeError("Cassandra driver missing. Install cassandra-driver.")
         try:
             parsed = urlparse(uri)
-            if parsed.scheme not in {"cassandra", "cassandra+ssl"} or not parsed.hostname:
-                raise ValueError("Use cassandra://[username:password@]host:9042/keyspace")
+            if parsed.scheme != "cassandra" or not parsed.hostname:
+                raise ValueError("Use cassandra://[username:password@]host:9042/keyspace (TLS must be configured separately)")
             auth = None
             if parsed.username:
                 from urllib.parse import unquote
