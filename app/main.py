@@ -1,4 +1,4 @@
-import os, re, time, secrets
+import os, re, time, secrets, hashlib, math
 from datetime import datetime, timezone
 from pathlib import Path
 from fastapi import FastAPI, Request, Form, HTTPException
@@ -10,7 +10,7 @@ from sqlalchemy import select
 from authlib.integrations.starlette_client import OAuth
 import psutil
 from .database import init_db, SessionLocal, DATA_DIR
-from .models import User, Connection, OAuthAccount
+from .models import User, Connection, OAuthAccount, Agent, AgentSample
 from .security import hash_password, verify_password, SecretBox
 from .connectors import SUPPORTED, endpoint_hint, test_connection
 
@@ -312,3 +312,98 @@ def overview(request: Request):
         rows=db.scalars(select(Connection).where(Connection.owner_id==user.id)).all()
     return {"connections":len(rows),"connected":sum(x.status=="connected" for x in rows),
             "errors":sum(x.status=="error" for x in rows),"planned_integrations":["Windows remote agent","Linux remote agent","AWS","Azure","Google Cloud","Docker","Kubernetes"]}
+
+
+@app.get("/api/agents")
+def list_agents(request: Request):
+    user = current_user(request)
+    if not user: raise HTTPException(401, "Sign in required")
+    with SessionLocal() as db:
+        rows = db.scalars(select(Agent).where(Agent.owner_id == user.id).order_by(Agent.id.desc())).all()
+        return [{
+            "id": a.id, "name": a.name, "status": a.status,
+            "last_seen": a.last_seen.isoformat() if a.last_seen else None,
+            "created_at": a.created_at.isoformat() if a.created_at else None,
+        } for a in rows]
+
+
+@app.post("/api/agents")
+async def create_agent(request: Request):
+    user = current_user(request)
+    if not user: raise HTTPException(401, "Sign in required")
+    data = await request.json()
+    name = " ".join(str(data.get("name", "")).split())
+    if not name or len(name) > 120:
+        raise HTTPException(400, "Agent name is required (max 120 characters).")
+    token = secrets.token_urlsafe(32)
+    token_hash = hashlib.sha256(token.encode()).hexdigest()
+    with SessionLocal() as db:
+        agent = Agent(owner_id=user.id, name=name, token_hash=token_hash)
+        db.add(agent); db.commit(); db.refresh(agent)
+        return {
+            "id": agent.id, "name": agent.name, "status": agent.status,
+            "token": token,
+            "warning": "Copy this token now. It is shown only once and cannot be recovered.",
+        }
+
+
+@app.post("/api/agent/heartbeat")
+async def agent_heartbeat(request: Request):
+    auth = request.headers.get("authorization", "")
+    if not auth.startswith("Bearer "):
+        raise HTTPException(401, "Agent token required.")
+    token = auth[7:].strip()
+    if len(token) < 32 or len(token) > 200:
+        raise HTTPException(401, "Invalid agent token.")
+    token_hash = hashlib.sha256(token.encode()).hexdigest()
+    try:
+        data = await request.json()
+    except Exception:
+        raise HTTPException(400, "Invalid JSON payload.")
+    try:
+        cpu = float(data.get("cpu_percent"))
+        memory = float(data.get("memory_percent"))
+        disk = float(data.get("disk_percent"))
+        processes = int(data.get("process_count"))
+    except (TypeError, ValueError):
+        raise HTTPException(400, "Metrics must contain numeric CPU, memory, disk and process values.")
+    if not all(math.isfinite(v) and 0 <= v <= 100 for v in (cpu, memory, disk)):
+        raise HTTPException(400, "CPU, memory and disk percentages must be between 0 and 100.")
+    if not 0 <= processes <= 2_000_000:
+        raise HTTPException(400, "Invalid process count.")
+    hostname = str(data.get("hostname", ""))[:255]
+    platform_name = str(data.get("platform", ""))[:120]
+    with SessionLocal() as db:
+        agent = db.scalar(select(Agent).where(Agent.token_hash == token_hash))
+        if agent is None:
+            raise HTTPException(401, "Invalid agent token.")
+        now_utc = datetime.now(timezone.utc)
+        agent.status = "online"
+        agent.last_seen = now_utc
+        db.add(AgentSample(
+            agent_id=agent.id, cpu_percent=cpu, memory_percent=memory,
+            disk_percent=disk, process_count=processes,
+            hostname=hostname, platform=platform_name, sampled_at=now_utc,
+        ))
+        db.commit()
+        return {"accepted": True, "agent_id": agent.id, "received_at": now_utc.isoformat()}
+
+
+@app.get("/api/agents/{agent_id}/latest")
+def latest_agent_sample(agent_id: int, request: Request):
+    user = current_user(request)
+    if not user: raise HTTPException(401, "Sign in required")
+    with SessionLocal() as db:
+        agent = db.scalar(select(Agent).where(Agent.id == agent_id, Agent.owner_id == user.id))
+        if agent is None: raise HTTPException(404, "Agent not found.")
+        sample = db.scalar(select(AgentSample).where(AgentSample.agent_id == agent.id).order_by(AgentSample.sampled_at.desc()).limit(1))
+        if sample is None: return {"agent": agent.name, "status": agent.status, "sample": None}
+        return {
+            "agent": agent.name, "status": agent.status,
+            "sample": {
+                "cpu_percent": sample.cpu_percent, "memory_percent": sample.memory_percent,
+                "disk_percent": sample.disk_percent, "process_count": sample.process_count,
+                "hostname": sample.hostname, "platform": sample.platform,
+                "sampled_at": sample.sampled_at.isoformat(),
+            },
+        }
