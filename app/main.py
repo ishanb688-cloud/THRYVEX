@@ -258,6 +258,17 @@ async def add_connection(request: Request):
     if not name or len(name)>120: raise HTTPException(400,"Connection name is required (max 120 characters).")
     if kind not in SUPPORTED: raise HTTPException(400,"Unsupported database type.")
     if purpose not in allowed_purposes: raise HTTPException(400,"Unsupported database purpose.")
+    purpose_engines = {
+        "core": {"postgresql"},
+        "cache": {"redis"},
+        "search": {"elasticsearch"},
+        "event_store": {"cassandra"},
+        "analytics": {"clickhouse"},
+    }
+    required_engines = purpose_engines.get(purpose)
+    if required_engines and kind not in required_engines:
+        expected = next(iter(required_engines))
+        raise HTTPException(400, f"The {purpose.replace('_', ' ')} role requires {expected}.")
     if not uri or len(uri)>2048: raise HTTPException(400,"A valid connection URI is required.")
     with SessionLocal() as db:
         row = Connection(owner_id=user.id,name=name,kind=kind,purpose=purpose,endpoint_hint=endpoint_hint(uri),secret_ciphertext=box.encrypt(uri))
@@ -274,7 +285,13 @@ def check_connection(cid: int, request: Request):
             result = test_connection(row.kind, box.decrypt(row.secret_ciphertext))
             row.status = "connected"
         except Exception as exc:
-            result = {"ok":False,"message":str(exc)}
+            # Driver exceptions can contain connection URLs or usernames. Keep details
+            # server-side and return a credential-safe message to the browser.
+            print(f"THRYVEX connection check failed for connection {row.id}: {type(exc).__name__}")
+            result = {
+                "ok": False,
+                "message": f"Connection failed ({type(exc).__name__}). Check the engine, endpoint, credentials, network access and TLS settings.",
+            }
             row.status = "error"
         row.last_checked = datetime.now(timezone.utc); db.commit()
         return {**result,"status":row.status,"checked_at":row.last_checked}
