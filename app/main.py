@@ -352,6 +352,19 @@ async def create_agent(request: Request):
         }
 
 
+@app.delete("/api/agents/{agent_id}")
+def revoke_agent(agent_id: int, request: Request):
+    user = current_user(request)
+    if not user: raise HTTPException(401, "Sign in required")
+    with SessionLocal() as db:
+        agent = db.scalar(select(Agent).where(Agent.id == agent_id, Agent.owner_id == user.id))
+        if agent is None: raise HTTPException(404, "Agent not found.")
+        db.execute(delete(AgentSample).where(AgentSample.agent_id == agent.id))
+        db.delete(agent)
+        db.commit()
+    return {"revoked": True}
+
+
 @app.post("/api/agent/heartbeat")
 async def agent_heartbeat(request: Request):
     auth = request.headers.get("authorization", "")
