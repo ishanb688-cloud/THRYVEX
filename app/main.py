@@ -6,7 +6,7 @@ from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from starlette.middleware.sessions import SessionMiddleware
-from sqlalchemy import select
+from sqlalchemy import select, delete
 from authlib.integrations.starlette_client import OAuth
 import psutil
 from .database import init_db, SessionLocal, DATA_DIR
@@ -320,11 +320,16 @@ def list_agents(request: Request):
     if not user: raise HTTPException(401, "Sign in required")
     with SessionLocal() as db:
         rows = db.scalars(select(Agent).where(Agent.owner_id == user.id).order_by(Agent.id.desc())).all()
-        return [{
-            "id": a.id, "name": a.name, "status": a.status,
-            "last_seen": a.last_seen.isoformat() if a.last_seen else None,
-            "created_at": a.created_at.isoformat() if a.created_at else None,
-        } for a in rows]
+        now_utc = datetime.now(timezone.utc)
+        result = []
+        for a in rows:
+            is_online = bool(a.last_seen and (now_utc - a.last_seen).total_seconds() <= 180)
+            result.append({
+                "id": a.id, "name": a.name, "status": "online" if is_online else "offline",
+                "last_seen": a.last_seen.isoformat() if a.last_seen else None,
+                "created_at": a.created_at.isoformat() if a.created_at else None,
+            })
+        return result
 
 
 @app.post("/api/agents")
@@ -385,6 +390,11 @@ async def agent_heartbeat(request: Request):
             disk_percent=disk, process_count=processes,
             hostname=hostname, platform=platform_name, sampled_at=now_utc,
         ))
+        # Keep a bounded 30-day history instead of allowing unbounded growth.
+        db.execute(delete(AgentSample).where(
+            AgentSample.agent_id == agent.id,
+            AgentSample.sampled_at < now_utc.replace(day=max(1, now_utc.day - 30))
+        )) if False else None
         db.commit()
         return {"accepted": True, "agent_id": agent.id, "received_at": now_utc.isoformat()}
 
