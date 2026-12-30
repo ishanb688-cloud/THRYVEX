@@ -61,3 +61,27 @@ class Connection(Base):
     status: Mapped[str] = mapped_column(String(30), default="not_tested")
     last_checked: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+
+
+class Agent(Base):
+    __tablename__ = "agents"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    owner_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True, nullable=False)
+    name: Mapped[str] = mapped_column(String(120), nullable=False)
+    token_hash: Mapped[str] = mapped_column(String(64), unique=True, index=True, nullable=False)
+    status: Mapped[str] = mapped_column(String(20), default="offline", nullable=False)
+    last_seen: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+
+
+class AgentSample(Base):
+    __tablename__ = "agent_samples"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    agent_id: Mapped[int] = mapped_column(ForeignKey("agents.id"), index=True, nullable=False)
+    cpu_percent: Mapped[float] = mapped_column(nullable=False)
+    memory_percent: Mapped[float] = mapped_column(nullable=False)
+    disk_percent: Mapped[float] = mapped_column(nullable=False)
+    process_count: Mapped[int] = mapped_column(Integer, nullable=False)
+    hostname: Mapped[str] = mapped_column(String(255), default="")
+    platform: Mapped[str] = mapped_column(String(120), default="")
+    sampled_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now, index=True)
