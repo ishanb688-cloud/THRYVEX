@@ -43,7 +43,10 @@ Connection URI examples (use your own host, database and credentials):
 - MySQL: `mysql+pymysql://readonly:password@db.example:3306/appdb`
 - SQLite: `sqlite:///./data/example.db`
 - MongoDB: `mongodb://readonly:password@db.example:27017/?authSource=admin`
-- Redis: `redis://:password@cache.example:6379/0`\n- Linux SSH: `ssh://readonly:password@server.example:22` (add the server host key to the running user’s `known_hosts` first; unknown host keys are rejected).
+- Redis: `redis://:password@cache.example:6379/0`
+- Elasticsearch: `https://username:password@search.example:9200`
+- Cassandra: `cassandra://username:password@cassandra.example:9042/keyspace`
+- ClickHouse: `clickhouse://username:password@clickhouse.example:8123/database` (use `clickhouses://` for TLS)\n- Linux SSH: `ssh://readonly:password@server.example:22` (add the server host key to the running user’s `known_hosts` first; unknown host keys are rejected).
 
 ## Security notes — read before deployment
 - Keep this app bound to localhost until you configure HTTPS, a strong session secret, firewall rules and secure deployment.
@@ -55,7 +58,7 @@ Connection URI examples (use your own host, database and credentials):
 - The animated hero uses Three.js from a CDN. If offline, the page falls back to the CSS scene.
 
 ## Current integration status
-**Implemented and testable:** local authentication, inventory CRUD, encrypted credential storage, real DB connectivity tests for configured optional drivers, Linux SSH host-key-verified read-only reachability/uptime check, local host metrics.
+**Implemented and testable:** local authentication, inventory CRUD, encrypted credential storage, read-only connectivity checks for PostgreSQL, MySQL, SQLite, MongoDB, Redis, Elasticsearch, Apache Cassandra and ClickHouse when their drivers and endpoints are configured, Linux SSH host-key-verified read-only reachability/uptime check, local host metrics.
 **Not yet implemented:** continuous remote OS telemetry agents, continuous remote polling, AWS/Azure/GCP account integrations, Docker/Kubernetes collectors, query-performance analytics, alert delivery, multi-tenant isolation and production hardening. The UI labels these as planned rather than fabricating live readings.
 \nSee `BUILD-STATUS.md` for verified scope and outstanding requirements. This milestone deliberately does not claim to contain 90,000 genuine source files.\n
 
@@ -72,9 +75,23 @@ The landing page includes a cinematic hero composition and a procedural Three.js
 THRYVEX keeps PostgreSQL as the primary persistent database when `DATABASE_URL` is configured (as on the hosted deployment). SQLite remains the local-development fallback. Do not add multiple database engines simply because they are available:
 
 - **PostgreSQL:** source of truth for users, OAuth identities and infrastructure inventory.
-- **Redis:** consider later for short-lived cache, rate-limit counters or background-job coordination; it is not a replacement for PostgreSQL.
-- **Elasticsearch/OpenSearch:** consider only if THRYVEX gains a substantial searchable event/log corpus that PostgreSQL search cannot handle well.
-- **ClickHouse:** consider only after high-volume time-series/event analytics become a demonstrated bottleneck.
-- **Cassandra:** not justified for the current workload; it is aimed at large, distributed, write-heavy systems and would add operational cost.
+- **Redis:** optional cache, rate-limit counters and short-lived job coordination.
+- **Elasticsearch:** optional full-text search and log/event indexing.
+- **ClickHouse:** optional high-volume telemetry and analytical queries.
+- **Apache Cassandra:** optional distributed, write-heavy telemetry/event storage where multi-node scale and availability justify the operational cost.
 
 Current database connector support is separate from THRYVEX's own application database. Registering a Redis or MongoDB endpoint in the inventory does not make it the platform's primary storage. New database services should be introduced only with a measured requirement, migration plan and backup strategy.
+
+
+## Multi-database architecture and rollout
+
+THRYVEX keeps PostgreSQL as its system-of-record database for accounts, OAuth identities and the infrastructure inventory. The four additional engines are supported as **separately registered infrastructure connections** and are not silently provisioned or used as automatic replicas:
+
+- Redis — cache and short-lived coordination.
+- Elasticsearch — searchable logs and event documents.
+- Apache Cassandra — distributed, write-heavy event storage.
+- ClickHouse — analytical queries over high-volume telemetry.
+
+The connection registry encrypts each supplied connection URI and the **Test connection** action performs a limited connectivity check (Redis PING, Elasticsearch ping, Cassandra system-local version read, ClickHouse SELECT 1). These checks do not create schemas, replicate PostgreSQL data, or activate application-level caching/search/analytics pipelines. Those require explicit data models, ingestion workers, retention policies, backups and monitoring.
+
+Do not put these four services on the same free Render instance or assume they are included with the app. Provision managed or self-hosted endpoints separately, use TLS and least-privilege credentials, and register only services that are actually available. Cassandra, Elasticsearch and ClickHouse can be resource-intensive; start with PostgreSQL plus only the service a measured workload needs.
