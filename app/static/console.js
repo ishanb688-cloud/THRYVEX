@@ -59,8 +59,18 @@ async function loadAgents(){
    const sample=x?.sample;
    const seen=a.last_seen?new Date(a.last_seen).toLocaleString():"Never";
    const metrics=sample?("CPU "+sample.cpu_percent+"% · RAM "+sample.memory_percent+"% · Disk "+sample.disk_percent+"% · Processes "+sample.process_count):"Waiting for first heartbeat";
-   return '<div class="connection-row"><div><strong>'+safe(a.name)+'</strong><small>'+safe(metrics)+' · Last seen: '+safe(seen)+'</small></div><span class="state '+safe(a.status)+'">'+safe(a.status)+'</span></div>';
+   return '<div class="connection-row"><div><strong>'+safe(a.name)+'</strong><small>'+safe(metrics)+' · Last seen: '+safe(seen)+'</small></div><span class="state '+safe(a.status)+'">'+safe(a.status)+'</span><button class="mini-btn" data-agent-history="'+a.id+'">HISTORY ↗</button></div>';
   }).join("");
+  host.querySelectorAll("[data-agent-history]").forEach(button=>button.addEventListener("click",async()=>{
+   button.disabled=true;button.textContent="LOADING…";
+   try{
+    const history=await api("/api/agents/"+button.dataset.agentHistory+"/history?limit=20");
+    if(!history.samples.length){alert("No telemetry history has been received yet.");return;}
+    const lines=history.samples.map(sample=>new Date(sample.sampled_at).toLocaleString()+" | CPU "+sample.cpu_percent+"% | RAM "+sample.memory_percent+"% | Disk "+sample.disk_percent+"% | Processes "+sample.process_count);
+    alert("LATEST TELEMETRY — "+history.agent+"\n\n"+lines.join("\n"));
+   }catch(error){alert(error.message);}
+   finally{button.disabled=false;button.textContent="HISTORY ↗";}
+  }));
  }catch(e){host.innerHTML='<div class="empty-state">'+safe(e.message)+'</div>';}
 }
 const agentForm=$("#agentForm");
