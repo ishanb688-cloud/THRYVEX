@@ -191,3 +191,20 @@ nav{gap:42px;font-size:10px}
 .auth-card-stage{height:760px}
 @media(max-width:900px){.auth-form-side{min-height:860px}.auth-card-stage{height:760px}}
 @media(max-width:560px){.auth-form-side{min-height:880px}.auth-card-stage{height:790px}}
+
+
+/* THRYVEX page transitions — restrained motion, reduced-motion safe. */
+@keyframes tvx-page-enter{from{opacity:0;transform:translate3d(0,14px,0);filter:blur(5px)}to{opacity:1;transform:translate3d(0,0,0);filter:blur(0)}}
+@keyframes tvx-page-leave{to{opacity:0;transform:translate3d(-10px,0,0);filter:blur(4px)}}
+body.t vx-page-enter{animation:tvx-page-enter .55s cubic-bezier(.2,.75,.25,1) both}
+body.tvx-page-leaving{animation:tvx-page-leave .2s ease-in both;pointer-events:none}
+.landing .cinema-copy,.landing .manifesto,.landing .feature,.landing .closing{animation:tvx-page-enter .7s cubic-bezier(.2,.75,.25,1) both}
+.landing .feature:nth-child(2){animation-delay:.08s}
+.landing .feature:nth-child(3){animation-delay:.16s}
+.auth-card-stage{transform-style:preserve-3d;perspective:1400px}
+.auth-flip-card{transition:transform .82s cubic-bezier(.2,.78,.18,1)}
+.auth-card-face{backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.auth-card-login,.auth-card-signup{transform-style:preserve-3d}
+.console-main>.welcome-strip,.console-main>.console-heading,.console-main>.metric-row,.console-main>.console-grid,.console-main>.planned-panel{animation:tvx-page-enter .55s cubic-bezier(.2,.75,.25,1) both}
+.console-main>.console-heading{animation-delay:.05s}.console-main>.metric-row{animation-delay:.1s}.console-main>.console-grid{animation-delay:.15s}.console-main>.planned-panel{animation-delay:.2s}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
