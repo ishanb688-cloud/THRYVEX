@@ -208,3 +208,13 @@ body.tvx-page-leaving{animation:tvx-page-leave .2s ease-in both;pointer-events:n
 .console-main>.welcome-strip,.console-main>.console-heading,.console-main>.metric-row,.console-main>.console-grid,.console-main>.planned-panel{animation:tvx-page-enter .55s cubic-bezier(.2,.75,.25,1) both}
 .console-main>.console-heading{animation-delay:.05s}.console-main>.metric-row{animation-delay:.1s}.console-main>.console-grid{animation-delay:.15s}.console-main>.planned-panel{animation-delay:.2s}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+/* Endpoint agent enrollment and telemetry */
+.agent-create{display:flex;align-items:end;gap:14px;margin:20px 0;flex-wrap:wrap}
+.agent-create label{display:grid;gap:7px;min-width:min(100%,280px);color:#77786f;font:8px var(--mono);letter-spacing:.12em}
+.agent-create input{padding:12px 14px;border:1px solid #d5d1c7;background:#fffdf8;color:#20251f;border-radius:8px;min-width:280px;font:12px var(--sans)}
+#agentTokenPanel{margin:14px 0;padding:14px;overflow-wrap:anywhere}
+#agentTokenPanel pre{white-space:pre-wrap;overflow-wrap:anywhere;padding:12px;background:#17231e;color:#f1efe8;border-radius:8px;font:11px/1.6 var(--mono);margin:12px 0}
+#agentTokenPanel p{font-size:11px;line-height:1.6}
+.state.online{color:#267a58}
+@media(max-width:560px){.agent-create,.agent-create label,.agent-create input,.agent-create button{width:100%;min-width:0}}
