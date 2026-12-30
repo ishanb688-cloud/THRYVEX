@@ -47,3 +47,35 @@ refresh();setInterval(refresh,12000);
  }
  enable.addEventListener('click',loadWeather);
 })();
+
+
+async function loadAgents(){
+ const host=$("#agentList");if(!host)return;
+ try{
+  const agents=await api("/api/agents");
+  if(!agents.length){host.innerHTML='<div class="empty-state">No endpoint agents registered yet. Create a token to enrol your first machine.</div>';return;}
+  const details=await Promise.all(agents.map(a=>api("/api/agents/"+a.id+"/latest").then(x=>({a,x})).catch(()=>({a,x:null}))));
+  host.innerHTML=details.map(({a,x})=>{
+   const sample=x?.sample;
+   const seen=a.last_seen?new Date(a.last_seen).toLocaleString():"Never";
+   const metrics=sample?("CPU "+sample.cpu_percent+"% · RAM "+sample.memory_percent+"% · Disk "+sample.disk_percent+"% · Processes "+sample.process_count):"Waiting for first heartbeat";
+   return '<div class="connection-row"><div><strong>'+safe(a.name)+'</strong><small>'+safe(metrics)+' · Last seen: '+safe(seen)+'</small></div><span class="state '+safe(a.status)+'">'+safe(a.status)+'</span></div>';
+  }).join("");
+ }catch(e){host.innerHTML='<div class="empty-state">'+safe(e.message)+'</div>';}
+}
+const agentForm=$("#agentForm");
+if(agentForm)agentForm.addEventListener("submit",async e=>{
+ e.preventDefault();const button=agentForm.querySelector("button");button.disabled=true;button.textContent="CREATING…";
+ const name=new FormData(agentForm).get("name");
+ const panel=$("#agentTokenPanel");
+ try{
+  const created=await api("/api/agents",{method:"POST",body:JSON.stringify({name})});
+  const commands='$env:THRYVEX_URL = "https://thryvex.onrender.com"\n$env:THRYVEX_AGENT_TOKEN = "'+created.token+'"\npy -m pip install psutil\npy .\\thryvex_agent.py';
+  panel.hidden=false;panel.className="form-message good";
+  panel.innerHTML='<strong>Token created — copy it now. It will not be shown again.</strong><pre>'+safe(commands)+'</pre><button type="button" class="mini-btn" id="copyAgentSetup">COPY SETUP</button><p>Download agent/thryvex_agent.py from the THRYVEX GitHub repository, save it as thryvex_agent.py, then run these PowerShell commands on the endpoint.</p>';
+  $("#copyAgentSetup").onclick=async()=>{await navigator.clipboard.writeText(commands);$("#copyAgentSetup").textContent="COPIED";};
+  agentForm.reset();await loadAgents();
+ }catch(err){panel.hidden=false;panel.className="form-message bad";panel.textContent=err.message;}
+ finally{button.disabled=false;button.textContent="+ Create agent token";}
+});
+loadAgents();
