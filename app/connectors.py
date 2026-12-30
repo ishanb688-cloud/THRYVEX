@@ -2,7 +2,7 @@ from urllib.parse import urlparse
 from sqlalchemy import create_engine, text
 from sqlalchemy.exc import SQLAlchemyError
 
-SUPPORTED = {"postgresql", "mysql", "sqlite", "mongodb", "redis", "linux_ssh"}
+SUPPORTED = {"postgresql", "mysql", "sqlite", "mongodb", "redis", "elasticsearch", "cassandra", "clickhouse", "linux_ssh"}
 
 def endpoint_hint(uri: str) -> str:
     p = urlparse(uri)
@@ -13,7 +13,7 @@ def endpoint_hint(uri: str) -> str:
 def test_connection(kind: str, uri: str) -> dict:
     kind = kind.lower()
     if kind not in SUPPORTED:
-        raise ValueError("Unsupported engine. Choose PostgreSQL, MySQL, SQLite, MongoDB or Redis.")
+        raise ValueError("Unsupported engine. Choose PostgreSQL, MySQL, SQLite, MongoDB, Redis, Elasticsearch, Cassandra, ClickHouse or Linux SSH.")
     if kind in {"postgresql", "mysql", "sqlite"}:
         try:
             eng = create_engine(uri, pool_pre_ping=True, connect_args={"connect_timeout": 5} if kind != "sqlite" else {})
@@ -59,6 +59,71 @@ def test_connection(kind: str, uri: str) -> dict:
             return {"ok": True, "message": "MongoDB ping succeeded.", "check": "admin ping"}
         except Exception as exc:
             raise RuntimeError(f"MongoDB connection failed: {type(exc).__name__}: {str(exc)[:240]}")
+    if kind == "elasticsearch":
+        try:
+            from elasticsearch import Elasticsearch
+        except ImportError:
+            raise RuntimeError("Elasticsearch driver missing. Install the elasticsearch package.")
+        try:
+            client = Elasticsearch(uri, request_timeout=5)
+            ok = client.ping()
+            client.close()
+            if not ok:
+                raise RuntimeError("Elasticsearch did not respond to ping.")
+            return {"ok": True, "message": "Elasticsearch ping succeeded.", "check": "ping"}
+        except Exception as exc:
+            raise RuntimeError(f"Elasticsearch connection failed: {type(exc).__name__}: {str(exc)[:220]}")
+    if kind == "cassandra":
+        try:
+            from cassandra.cluster import Cluster
+            from cassandra.auth import PlainTextAuthProvider
+        except ImportError:
+            raise RuntimeError("Cassandra driver missing. Install cassandra-driver.")
+        try:
+            parsed = urlparse(uri)
+            if parsed.scheme not in {"cassandra", "cassandra+ssl"} or not parsed.hostname:
+                raise ValueError("Use cassandra://[username:password@]host:9042/keyspace")
+            auth = None
+            if parsed.username:
+                from urllib.parse import unquote
+                auth = PlainTextAuthProvider(username=unquote(parsed.username), password=unquote(parsed.password or ""))
+            cluster = Cluster(
+                contact_points=[parsed.hostname],
+                port=parsed.port or 9042,
+                auth_provider=auth,
+                connect_timeout=5,
+            )
+            session = cluster.connect()
+            row = session.execute("SELECT release_version FROM system.local").one()
+            cluster.shutdown()
+            return {"ok": True, "message": "Cassandra cluster responded.", "check": f"release {row.release_version}"}
+        except Exception as exc:
+            raise RuntimeError(f"Cassandra connection failed: {type(exc).__name__}: {str(exc)[:220]}")
+    if kind == "clickhouse":
+        try:
+            import clickhouse_connect
+        except ImportError:
+            raise RuntimeError("ClickHouse driver missing. Install clickhouse-connect.")
+        try:
+            parsed = urlparse(uri)
+            if parsed.scheme not in {"clickhouse", "clickhouses"} or not parsed.hostname:
+                raise ValueError("Use clickhouse://username:password@host:8123/database or clickhouses://...")
+            from urllib.parse import unquote
+            client = clickhouse_connect.get_client(
+                host=parsed.hostname,
+                port=parsed.port or (8443 if parsed.scheme == "clickhouses" else 8123),
+                username=unquote(parsed.username or "default"),
+                password=unquote(parsed.password or ""),
+                database=parsed.path.lstrip("/") or "default",
+                secure=parsed.scheme == "clickhouses",
+                connect_timeout=5,
+                send_receive_timeout=5,
+            )
+            result = client.query("SELECT 1")
+            client.close()
+            return {"ok": True, "message": "ClickHouse query succeeded.", "check": str(result.result_rows[0][0])}
+        except Exception as exc:
+            raise RuntimeError(f"ClickHouse connection failed: {type(exc).__name__}: {str(exc)[:220]}")
     if kind == "redis":
         try:
             import redis
