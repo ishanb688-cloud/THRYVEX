@@ -16,13 +16,22 @@ def test_connection(kind: str, uri: str) -> dict:
         raise ValueError("Unsupported engine. Choose PostgreSQL, MySQL, SQLite, MongoDB, Redis, Elasticsearch, Cassandra, ClickHouse or Linux SSH.")
     if kind in {"postgresql", "mysql", "sqlite"}:
         try:
-            eng = create_engine(uri, pool_pre_ping=True, connect_args={"connect_timeout": 5} if kind != "sqlite" else {})
-            with eng.connect() as conn:
-                conn.execute(text("SELECT 1"))
-            eng.dispose()
-            return {"ok": True, "message": "Database responded to a read-only connectivity check.", "check": "SELECT 1"}
+            eng = None
+            try:
+                eng = create_engine(
+                    uri,
+                    pool_pre_ping=True,
+                    connect_args={"connect_timeout": 5} if kind != "sqlite" else {},
+                )
+                with eng.connect() as connection:
+                    connection.execute(text("SELECT 1"))
+                return {"ok": True, "message": "Database responded to a read-only connectivity check.", "check": "SELECT 1"}
+            finally:
+                if eng is not None:
+                    eng.dispose()
         except Exception as exc:
-            raise RuntimeError(f"Database connection failed: {type(exc).__name__}: {str(exc)[:240]}")
+            # Do not echo driver messages: they may include credentials or private hosts.
+            raise RuntimeError(f"Database connection failed ({type(exc).__name__}). Verify the URI, network access and TLS configuration.")
     if kind == "linux_ssh":
         try:
             import paramiko
