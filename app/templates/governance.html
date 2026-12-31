@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block title %}{{ page_title }} — THRYVEX{% endblock %}
 {% block bodyclass %}console-page{% endblock %}
-{% block head_extra %}<link rel="stylesheet" href="/static/governance-motion.css?v=1">{% endblock %}
+{% block head_extra %}<link rel="stylesheet" href="/static/governance-motion.css?v=2">{% endblock %}
 {% block content %}
 <div class="tvx-transition" id="tvxTransition" aria-hidden="true"><canvas></canvas><div class="tvx-transition-hud"><div><small>THRYVEX / MODULE TRANSIT</small><strong>Overview</strong><div class="tvx-transition-bar"><i></i></div></div><small>SECURE VISUALIZATION · LIVE 3D</small></div></div>
 <main class="console-shell">
@@ -58,4 +58,4 @@
   </section>
 </main>
 {% endblock %}
-{% block scripts %}<script>window.THRYVEX_GOVERNANCE = {module: {{ module|tojson }}, role: {{ role|tojson }}, operatorName: {{ display_name|tojson }}, endpoints: {{ endpoints|tojson }}, endpoint: {{ endpoint|tojson }}};</script><script src="/static/governance-motion.js?v=1"></script><script src="/static/governance.js"></script>{% endblock %}
+{% block scripts %}<script>window.THRYVEX_GOVERNANCE = {module: {{ module|tojson }}, role: {{ role|tojson }}, operatorName: {{ display_name|tojson }}, endpoints: {{ endpoints|tojson }}, endpoint: {{ endpoint|tojson }}};</script><script src="/static/governance-motion.js?v=2"></script><script src="/static/governance.js?v=2"></script>{% endblock %}
