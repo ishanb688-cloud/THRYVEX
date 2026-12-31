@@ -4,6 +4,7 @@
 <main>
 <section class="cinema-hero" id="top">
   <div class="cinema-media" aria-hidden="true">
+    <div id="scene3d" class="cinema-3d-scene"></div>
     <div class="cinema-photo-shade"></div>
   </div>
   <div class="cinema-topline"><span>THRYVEX / INFRASTRUCTURE INTELLIGENCE</span><span>OBSERVE · UNDERSTAND · CONTROL</span></div>
@@ -26,4 +27,5 @@
 <section class="closing"><div class="closing-kicker">THRYVEX / START HERE</div><h2>Make the invisible<br><em>understandable.</em></h2><a class="button paper" href="/signup">Create your workspace <span>↗</span></a><div class="closing-bottom"><span>THRYVEX © 2026</span><span>INFRASTRUCTURE INTELLIGENCE</span><span>BUILT TO SEE MORE.</span></div></section>
 </main>
 {% endblock %}
-{% block scripts %}{% endblock %}
+{% block head_extra %}<link rel="stylesheet" href="/static/scene.css?v=1">{% endblock %}
+{% block scripts %}<script type="module" src="/static/scene.js"></script>{% endblock %}
