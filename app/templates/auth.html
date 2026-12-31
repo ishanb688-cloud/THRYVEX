@@ -191,6 +191,25 @@
           <div class="error auth-error">{{ error }}</div>
           {% endif %}
 
+          <section class="operator-auth auth-signup-providers" aria-label="Create account with an identity provider">
+            <div class="operator-auth-heading">
+              <h3>Or create an account with</h3>
+              <p>Use your Google or Microsoft identity to set up your workspace.</p>
+            </div>
+            <div class="auth-social-buttons">
+              <a class="auth-social-button" href="/auth/google/start" aria-label="Create account with Google">
+                <span class="social-google" aria-hidden="true">G</span>
+                <span>Google</span>
+              </a>
+              <a class="auth-social-button" href="/auth/microsoft/start" aria-label="Create account with Microsoft">
+                <span class="social-microsoft" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+                <span>Microsoft</span>
+              </a>
+            </div>
+          </section>
+
+          <div class="auth-signup-divider" aria-hidden="true"><span>OR USE EMAIL</span></div>
+
           <form
             method="post"
             action="/signup"
