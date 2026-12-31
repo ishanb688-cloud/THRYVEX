@@ -1,0 +1,97 @@
+/* THRYVEX design system inspired by the supplied reference video.
+   One 8px spacing rhythm, two type families, and a restrained 60/30/10 palette. */
+:root{
+  --tvx-ink:#17201c;
+  --tvx-paper:#f4f2ec;
+  --tvx-accent:#e66d4b;
+  --tvx-muted:#737b73;
+  --tvx-line:rgba(23,32,28,.14);
+  --tvx-space-1:8px;
+  --tvx-space-2:16px;
+  --tvx-space-3:24px;
+  --tvx-space-4:32px;
+  --tvx-space-5:40px;
+  --tvx-space-6:48px;
+  --tvx-space-8:64px;
+  --tvx-space-10:80px;
+  --tvx-type-xs:clamp(10px,.7vw,12px);
+  --tvx-type-sm:clamp(12px,.85vw,14px);
+  --tvx-type-md:clamp(15px,1vw,17px);
+  --tvx-type-lg:clamp(20px,1.7vw,28px);
+  --tvx-type-xl:clamp(32px,3vw,48px);
+  --tvx-type-display:clamp(52px,7vw,104px);
+  --paper:var(--tvx-paper);
+  --ink:var(--tvx-ink);
+  --orange:var(--tvx-accent);
+  --muted:var(--tvx-muted);
+  --line:var(--tvx-line);
+  --sans:"Manrope",Arial,sans-serif;
+  --mono:"DM Mono",monospace;
+}
+html{scroll-padding-top:96px}
+body{font-family:var(--sans);background:var(--tvx-paper);color:var(--tvx-ink)}
+h1,h2,h3,h4,p,small,button,input,select{font-family:var(--sans)}
+.eyebrow,.kicker,.section-index,.feature-meta,.feature-tag,.panel-kicker,.metric-card>span,.side-label,.side-bottom,.live-pill,.bar-label,.tiny-note,.brand small,nav,.button,.mini-btn{font-family:var(--mono)}
+h1,h2,h3{text-wrap:balance}
+p{ text-wrap:pretty }
+a,button,.button,.nav-cta,.side-link,.mini-btn,.auth-social-button{ -webkit-tap-highlight-color:transparent }
+:focus-visible{outline:2px solid var(--tvx-accent)!important;outline-offset:4px}
+.button,.nav-cta,.mini-btn,.auth-social-button,.side-link,.connection-row,.metric-card,.panel,.feature{
+  transition:transform .22s ease,border-color .22s ease,background-color .22s ease,box-shadow .22s ease,opacity .22s ease;
+}
+.button:hover,.nav-cta:hover,.auth-social-button:hover{transform:translateY(-2px)}
+.metric-card,.panel{border-radius:16px;border-color:var(--tvx-line);box-shadow:0 8px 28px rgba(23,32,28,.035)}
+.metric-card:hover,.panel:hover{box-shadow:0 14px 34px rgba(23,32,28,.07)}
+.connection-row{border-radius:10px;padding:var(--tvx-space-2);margin:4px 0}
+.connection-row:hover{background:rgba(23,32,28,.035)}
+.button{border-radius:8px;min-height:48px}
+.nav-cta{border-radius:8px}
+input,select{border-radius:8px}
+.modal{border-radius:20px;box-shadow:0 28px 90px rgba(0,0,0,.25)}
+.modal-backdrop{backdrop-filter:blur(8px)}
+.auth-card-face{border-radius:20px}
+.auth-social-button{border-radius:10px}
+.feature{border-radius:0}
+.feature-grid{gap:8px;background:var(--tvx-paper)}
+.feature-dark{background:var(--tvx-ink)}
+.feature-paper{background:#e8e6de}
+.feature-orange{background:var(--tvx-accent)}
+.closing{background:var(--tvx-ink)}
+/* Replace the decorative third display face with the primary sans family. */
+.brand-mark,.auth-mini-mark,.hero h1 em,.cinema-copy h1 em,.manifesto h2 em,.closing h2 em,.auth-world-copy h1 em,.auth-card-face h2 em{
+  font-family:var(--sans);font-style:italic;font-weight:600
+}
+/* Consistent 8px rhythm for dashboard composition. */
+.console-main{padding:var(--tvx-space-6) clamp(16px,4vw,64px) var(--tvx-space-10)}
+.console-heading{margin-bottom:var(--tvx-space-3)}
+.metric-row{gap:var(--tvx-space-2);margin-bottom:var(--tvx-space-2)}
+.console-grid{gap:var(--tvx-space-2)}
+.panel{padding:var(--tvx-space-3)}
+.panel-head{padding-bottom:var(--tvx-space-2);margin-bottom:var(--tvx-space-1)}
+.host-bars{gap:var(--tvx-space-3)}
+.planned-panel{margin-top:var(--tvx-space-2)}
+/* Small, intentional interaction cues rather than constant motion. */
+.button:active,.nav-cta:active,.auth-social-button:active{transform:translateY(0) scale(.985)}
+.state{border-radius:999px}
+.live-pill{border-radius:999px}
+.bar{border-radius:999px;overflow:hidden}
+.bar i{border-radius:inherit}
+.ticker{background:var(--tvx-accent)}
+.cinema-copy .button.paper{box-shadow:0 10px 30px rgba(0,0,0,.18)}
+.cinema-copy .button.paper:hover{box-shadow:0 16px 36px rgba(0,0,0,.26)}
+/* GSAP adds the reveal class only after it has loaded, so content never disappears on failure. */
+[data-tvx-reveal]{will-change:transform,opacity}
+@media(max-width:900px){
+  .console-main{padding:var(--tvx-space-4) 20px var(--tvx-space-8)}
+  .panel{padding:var(--tvx-space-2)}
+}
+@media(max-width:560px){
+  .console-main{padding:24px 14px 48px}
+  .metric-row{gap:8px}
+  .panel{border-radius:14px;padding:16px}
+  .connection-row{padding:12px 8px}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{scroll-behavior:auto!important;transition-duration:.01ms!important}
+  [data-tvx-reveal]{opacity:1!important;transform:none!important}
+}
