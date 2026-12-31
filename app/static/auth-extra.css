@@ -12,5 +12,4 @@
 .auth-card-login .phone-otp-panel{position:relative;z-index:3}
 @media(prefers-reduced-motion:no-preference){.phone-otp-panel[open] .phone-otp-form{animation:phone-panel-in .32s ease both}@keyframes phone-panel-in{from{opacity:0;transform:translateY(-7px)}to{opacity:1;transform:translateY(0)}}}
 
-.auth-card-login:has(.phone-otp-panel[open]){overflow-y:auto;scrollbar-width:thin;padding-bottom:28px}
-.auth-card-login:has(.phone-otp-panel[open]) .auth-card-foot{display:none}
+.phone-otp-panel[open]{max-height:230px;overflow-y:auto;scrollbar-width:thin}
