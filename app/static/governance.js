@@ -8,6 +8,7 @@ const safe=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"
 async function api(path,opts={}){const r=await fetch("/api/governance"+path,{headers:{"Content-Type":"application/json"},...opts});let d={};try{d=await r.json()}catch{}if(!r.ok)throw new Error(d.detail||"Request failed");return d}
 function go(delta){const i=order.indexOf(cfg.module);const next=Math.max(0,Math.min(order.length-1,i+delta));if(next!==i){const url="/console/"+order[next];if(window.THRYVEXNavigate)window.THRYVEXNavigate(url,delta);else location.href=url}}
 const pageIndex=order.indexOf(cfg.module);
+const greeting=$("#operatorGreeting");if(greeting){const hour=new Date().getHours();const period=hour<12?"Good morning":hour<17?"Good afternoon":"Good evening";greeting.textContent=period+", "+(cfg.operatorName||"Operator")+". Your endpoint workspace is ready.";}
 if($("#previousPage"))$("#previousPage").disabled=pageIndex<=0;
 if($("#nextPage"))$("#nextPage").disabled=pageIndex>=order.length-1;
 $("#previousPage")?.addEventListener("click",()=>go(-1));
