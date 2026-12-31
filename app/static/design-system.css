@@ -116,3 +116,17 @@ input,select{border-radius:8px}
 .auth-flip-prompt a{color:var(--tvx-accent)}
 .auth-world-grid{opacity:.35}
 .auth-world-glow{background:radial-gradient(circle,rgba(230,109,75,.18),transparent 68%)}
+
+
+/* Provider sign-up options share the existing OAuth routes and preserve email registration. */
+.auth-signup-providers{margin:0 0 12px}
+.auth-signup-providers .operator-auth-heading{margin-bottom:10px}
+.auth-signup-providers .operator-auth-heading h3{font-size:14px}
+.auth-signup-providers .operator-auth-heading p{font-size:11px}
+.auth-signup-providers .auth-social-button{min-height:42px}
+.auth-signup-divider{position:relative;z-index:1;display:flex;align-items:center;gap:12px;margin:0 0 12px;color:#9eaaa0;font:7px var(--mono);letter-spacing:.16em}
+.auth-signup-divider:before,.auth-signup-divider:after{content:"";height:1px;flex:1;background:rgba(244,242,236,.16)}
+.auth-card-stage{height:860px}
+.auth-form-side{min-height:960px}
+@media(max-width:900px){.auth-card-stage{height:860px}.auth-form-side{min-height:960px}}
+@media(max-width:560px){.auth-card-stage{height:900px}.auth-form-side{min-height:1000px}.auth-signup-providers .auth-social-button{font-size:11px}}
