@@ -1,0 +1,23 @@
+/* THRYVEX cinematic 3D module transitions */
+.tvx-transition{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;overflow:hidden;pointer-events:none;opacity:0;visibility:hidden;background:radial-gradient(ellipse at 50% 45%,#283c38 0%,#111a17 42%,#080d0b 100%);perspective:1400px}
+.tvx-transition.is-active{visibility:visible;opacity:1;pointer-events:all;animation:tvx-portal-in .92s cubic-bezier(.16,.78,.18,1) both}
+.tvx-transition canvas{position:absolute;inset:0;width:100%;height:100%}
+.tvx-transition:before,.tvx-transition:after{content:"";position:absolute;inset:-30%;border:1px solid #a8e4d233;border-radius:50%;transform:rotateX(68deg) rotateZ(-18deg) scale(.45);opacity:0}
+.tvx-transition.is-active:before{animation:tvx-orbit-a 1.05s cubic-bezier(.2,.7,.2,1) both}
+.tvx-transition.is-active:after{border-color:#e4654060;transform:rotateX(70deg) rotateZ(42deg) scale(.25);animation:tvx-orbit-b 1.1s .04s cubic-bezier(.2,.7,.2,1) both}
+.tvx-transition-hud{position:absolute;left:5vw;right:5vw;bottom:7vh;display:flex;justify-content:space-between;align-items:end;color:#e9f1e9;font:9px var(--mono,monospace);letter-spacing:.18em;text-transform:uppercase}
+.tvx-transition-hud strong{display:block;font:500 clamp(22px,4vw,48px)/1 var(--sans,Arial);letter-spacing:-.06em;margin-top:10px}
+.tvx-transition-hud small{color:#a8c0b4}
+.tvx-transition-bar{height:2px;width: min(30vw,260px);background:#ffffff24;overflow:hidden;margin-top:14px}
+.tvx-transition-bar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#a4f0d7,#e46540);transform:scaleX(0);transform-origin:left}
+.tvx-transition.is-active .tvx-transition-bar i{animation:tvx-progress .82s .08s ease-out both}
+@keyframes tvx-portal-in{0%{clip-path:circle(0 at 50% 50%);filter:brightness(1.8) saturate(1.5)}38%{clip-path:circle(75% at 50% 50%);filter:brightness(1.2)}100%{clip-path:circle(150% at 50% 50%);filter:brightness(1)}}
+@keyframes tvx-orbit-a{0%{opacity:0;transform:rotateX(68deg) rotateZ(-18deg) scale(.35)}45%{opacity:.8}100%{opacity:0;transform:rotateX(68deg) rotateZ(38deg) scale(1.5)}}
+@keyframes tvx-orbit-b{0%{opacity:0;transform:rotateX(70deg) rotateZ(42deg) scale(.2)}45%{opacity:.65}100%{opacity:0;transform:rotateX(70deg) rotateZ(-28deg) scale(1.6)}}
+@keyframes tvx-progress{to{transform:scaleX(1)}}
+.tvx-governance-arrive .console-main{transform-origin:50% 35%;animation:tvx-arrive-3d .88s cubic-bezier(.16,.78,.18,1) both}
+@keyframes tvx-arrive-3d{0%{opacity:0;filter:blur(12px);transform:perspective(1500px) translateZ(-180px) rotateX(9deg) rotateY(-5deg) scale(.94)}65%{opacity:1;filter:blur(0);transform:perspective(1500px) translateZ(18px) rotateX(-1deg) rotateY(1deg) scale(1.005)}100%{opacity:1;transform:perspective(1500px) translateZ(0) rotateX(0) rotateY(0) scale(1)}}
+.console-page .side-link{transition:transform .25s cubic-bezier(.2,.8,.2,1),background .25s,color .25s}
+.console-page .side-link:hover{transform:translateX(5px)}
+#previousPage:disabled,#nextPage:disabled{opacity:.35;cursor:not-allowed;transform:none}
+@media(prefers-reduced-motion:reduce){.tvx-transition,.tvx-transition *{animation:none!important;transition:none!important}.tvx-governance-arrive .console-main{animation:none!important}}
