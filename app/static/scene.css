@@ -1,6 +1,6 @@
 /* Full-bleed procedural 3D infrastructure scene for the THRYVEX cinematic hero. */
 .cinema-media{isolation:isolate}
-.cinema-3d-scene{position:absolute;inset:0;z-index:0;overflow:hidden;opacity:.96}
+.cinema-3d-scene{position:absolute;inset:0;z-index:0;overflow:hidden;opacity:.82;mix-blend-mode:multiply;mask-image:linear-gradient(90deg,transparent 0%,rgba(0,0,0,.12) 22%,#000 52%)}
 .cinema-3d-scene canvas{display:block;width:100%;height:100%}
 .cinema-photo-shade{z-index:1;pointer-events:none}
 .cinema-copy,.cinema-topline,.cinema-index,.cinema-side-note{z-index:2}
