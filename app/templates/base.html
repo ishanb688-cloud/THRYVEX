@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{% block title %}THRYVEX — Infrastructure Intelligence{% endblock %}</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@1,500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/static/site.css"><link rel="stylesheet" href="/static/design-system.css?v=42f8f36d"></head>
+<link rel="stylesheet" href="/static/site.css"><link rel="stylesheet" href="/static/design-system.css?v=42f8f36d">{% block head_extra %}{% endblock %}</head>
 <body class="{% block bodyclass %}{% endblock %}">
 <div class="grain"></div>
 <header class="topbar"><a class="brand" href="/"><span class="brand-mark">T</span><span>THRYVEX<small>INFRASTRUCTURE INTELLIGENCE</small></span></a>
