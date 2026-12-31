@@ -67,7 +67,27 @@ box = SecretBox(DATA_DIR)
 STARTED = time.time()
 
 @app.on_event("startup")
-def startup(): init_db()
+def startup():
+    init_db()
+    # Explicit demo operators requested for the endpoint-governance demonstration.
+    # Change these demo passwords before exposing a production environment.
+    demo_operators = [
+        ("admin@sentinelproc.local", "Sentinel Administrator", "Admin@2026", "admin"),
+        ("analyst@sentinelproc.local", "Security Analyst", "Sentinel@2026", "analyst"),
+    ]
+    from .endpoint_governance import OPERATORS
+    with SessionLocal() as db:
+        for email, display_name, password, role in demo_operators:
+            user = db.scalar(select(User).where(User.email == email))
+            if user is None:
+                user = User(
+                    email=email,
+                    display_name=display_name,
+                    password_hash=hash_password(password),
+                )
+                db.add(user)
+            OPERATORS[email] = {"name": display_name, "role": role}
+        db.commit()
 
 def current_user(request: Request):
     uid = request.session.get("uid")
