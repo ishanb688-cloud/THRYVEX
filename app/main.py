@@ -209,17 +209,42 @@ def logout(request: Request):
 
 @app.get("/console", response_class=HTMLResponse)
 def console(request: Request):
-    user = current_user(request)
+    if current_user(request) is None:
+        return RedirectResponse("/login", status_code=303)
+    return RedirectResponse("/console/overview", status_code=303)
 
+
+GOVERNANCE_MODULES = [
+    ("overview", "Overview", "◈"),
+    ("processes", "Processes", "▤"),
+    ("services", "Services & Startup", "⌘"),
+    ("rules", "Detection Rules", "⌁"),
+    ("governance", "Governance", "◇"),
+]
+
+
+@app.get("/console/{module}", response_class=HTMLResponse)
+def governance_page(request: Request, module: str):
+    user = current_user(request)
     if user is None:
         return RedirectResponse("/login", status_code=303)
-
-    display_name = user.display_name or user.email.split("@")[0]
-
+    valid = [item[0] for item in GOVERNANCE_MODULES]
+    if module not in valid:
+        raise HTTPException(404, "Governance page not found.")
+    from .endpoint_governance import OPERATORS, DEMO_ENDPOINTS, CURRENT_ENDPOINT
+    email = user.email.lower()
+    role = OPERATORS.get(email, {}).get("role", "analyst")
     return page(
         request,
-        "console.html",
-        display_name=display_name
+        "governance.html",
+        display_name=user.display_name or email.split("@")[0],
+        module=module,
+        page_title=dict((item[0], item[1]) for item in GOVERNANCE_MODULES)[module],
+        page_index=valid.index(module),
+        modules=GOVERNANCE_MODULES,
+        role=role,
+        endpoint=CURRENT_ENDPOINT,
+        endpoints=DEMO_ENDPOINTS,
     )
 
 @app.get("/api/health")
