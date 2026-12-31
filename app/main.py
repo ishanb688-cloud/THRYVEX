@@ -22,6 +22,8 @@ if not SESSION_SECRET:
     SESSION_SECRET = "local-development-only-change-before-deployment"
 
 app = FastAPI(title="THRYVEX Infrastructure Intelligence", version="0.3.0")
+from .endpoint_governance import router as governance_router
+app.include_router(governance_router)
 # OAuth / OpenID Connect configuration
 oauth = OAuth()
 
