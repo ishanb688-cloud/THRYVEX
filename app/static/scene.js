@@ -71,7 +71,7 @@ if (mount && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       for(let k=0;k<4;k++)box(g,[w*.68,.025,.025],[-w*.02,h*.25-k*.15,.05],k===0?lineMat:edge,false);
       const bar=box(g,[w*.42,.08,.03],[-w*.08,-h*.28,.06],lineMat,false);bar.userData.pulse=true;
       const dot=new THREE.Mesh(new THREE.SphereGeometry(.055,12,12),new THREE.MeshBasicMaterial({color:0x9af0d6}));dot.position.set(w*.36,h*.32,.07);g.add(dot);
-      g.userData.phase=i*.8;
+      g.userData.phase=i*.8;g.userData.baseY=y;
     });
     // Light paths and moving telemetry packets.
     const packets=[];
@@ -97,7 +97,7 @@ if (mount && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       core.rotation.y=.18*Math.sin(t*.35)+mx*.13;core.rotation.x=.08*Math.sin(t*.24);
       inner.rotation.x=t*.16;inner.rotation.y=-t*.22;heart.scale.setScalar(1+.08*Math.sin(t*2.1));
       rings.forEach((r,i)=>{r.rotation.z+=.0015*(i%2?1:-1);});
-      panelGroup.children.forEach(g=>{g.position.y+=Math.sin(t*1.1+g.userData.phase)*.0009;g.rotation.z=Math.sin(t*.35+g.userData.phase)*.025;});
+      panelGroup.children.forEach(g=>{g.position.y=g.userData.baseY+Math.sin(t*1.1+g.userData.phase)*.045;g.rotation.z=Math.sin(t*.35+g.userData.phase)*.025;});
       packets.forEach(({dot,curve,offset})=>dot.position.copy(curve.getPoint((t*.07+offset)%1)));
       camera.position.x+=(7.5+mx*1.4-camera.position.x)*.018;
       camera.position.y+=(4.4-my*.65+Math.sin(t*.18)*.16-camera.position.y)*.018;
