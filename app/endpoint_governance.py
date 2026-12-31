@@ -101,8 +101,7 @@ def _posture() -> int:
 @router.get("/bootstrap")
 def bootstrap(request: Request):
     actor = _operator(request)
-    if not AUDIT_EVENTS:
-        _audit(f"Operator session opened: {actor['name']}", actor["email"])
+    _audit(f"Operator session opened: {actor['name']}", actor["email"])
     enabled = {r["id"] for r in RULE_ROWS if r["enabled"]}
     active = [p for p in PROCESS_ROWS if p["threat"] != "clean" and p["rule"] in enabled]
     with SessionLocal() as db:
@@ -112,6 +111,10 @@ def bootstrap(request: Request):
             email = user.email.lower()
             role = OPERATORS.get(email, {}).get("role", "analyst")
             operators.append({"email": email, "name": user.display_name or email.split("@")[0], "role": role})
+    known_emails = {item["email"] for item in operators}
+    for email, profile in OPERATORS.items():
+        if email not in known_emails:
+            operators.append({"email": email, "name": profile["name"], "role": profile["role"], "account_status": "not_registered"})
     return {
         "operator": actor,
         "endpoint": CURRENT_ENDPOINT,
