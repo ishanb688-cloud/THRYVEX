@@ -125,7 +125,7 @@ def bootstrap(request: Request):
             operators.append({"email": email, "name": profile["name"], "role": profile["role"], "account_status": "not_registered"})
     return {
         "operator": actor,
-        "endpoint": CURRENT_ENDPOINT,
+        "endpoint": request.session.get("current_endpoint", CURRENT_ENDPOINT),
         "endpoints": DEMO_ENDPOINTS,
         "modules": ["overview", "processes", "services", "rules", "governance"],
         "overview": {
@@ -285,7 +285,7 @@ def export_state(request: Request):
     return {
         "exported_at": datetime.now(timezone.utc).isoformat(),
         "operator": actor,
-        "endpoint": CURRENT_ENDPOINT,
+        "endpoint": request.session.get("current_endpoint", CURRENT_ENDPOINT),
         "processes": PROCESS_ROWS,
         "services": SERVICE_ROWS,
         "startup_keys": STARTUP_ROWS,
@@ -297,13 +297,12 @@ def export_state(request: Request):
 @router.post("/endpoint")
 async def select_endpoint(request: Request):
     _operator(request)
-    global CURRENT_ENDPOINT
     data = await request.json()
     endpoint = str(data.get("endpoint", ""))
     if endpoint not in DEMO_ENDPOINTS:
         raise HTTPException(400, "Unknown endpoint")
-    CURRENT_ENDPOINT = endpoint
-    return {"endpoint": CURRENT_ENDPOINT}
+    request.session["current_endpoint"] = endpoint
+    return {"endpoint": endpoint}
 
 
 @router.get("/agent-health")
