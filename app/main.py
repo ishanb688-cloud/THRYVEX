@@ -309,7 +309,7 @@ def governance_page(request: Request, module: str):
         page_index=valid.index(module),
         modules=GOVERNANCE_MODULES,
         role=role,
-        endpoint=CURRENT_ENDPOINT,
+        endpoint=request.session.get("current_endpoint", CURRENT_ENDPOINT),
         endpoints=DEMO_ENDPOINTS,
     )
 
