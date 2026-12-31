@@ -7,6 +7,9 @@ const $=s=>document.querySelector(s);
 const safe=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 async function api(path,opts={}){const r=await fetch("/api/governance"+path,{headers:{"Content-Type":"application/json"},...opts});let d={};try{d=await r.json()}catch{}if(!r.ok)throw new Error(d.detail||"Request failed");return d}
 function go(delta){const i=order.indexOf(cfg.module);const next=Math.max(0,Math.min(order.length-1,i+delta));if(next!==i)location.href="/console/"+order[next]}
+const pageIndex=order.indexOf(cfg.module);
+if($("#previousPage"))$("#previousPage").disabled=pageIndex<=0;
+if($("#nextPage"))$("#nextPage").disabled=pageIndex>=order.length-1;
 $("#previousPage")?.addEventListener("click",()=>go(-1));
 $("#nextPage")?.addEventListener("click",()=>go(1));
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){const drawer=$("#processInspector");if(drawer)drawer.hidden=true;return;}if(["INPUT","TEXTAREA","SELECT"].includes(document.activeElement?.tagName)||document.activeElement?.isContentEditable)return;if(e.key==="ArrowLeft"){e.preventDefault();go(-1)}if(e.key==="ArrowRight"){e.preventDefault();go(1)}});
