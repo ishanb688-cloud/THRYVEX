@@ -255,6 +255,8 @@ def phone_otp_verify(request: Request, email: str = Form(...), phone: str = Form
     phone = re.sub(r"[\s()-]", "", phone.strip())
     if not re.fullmatch(r"\+?[1-9]\d{7,14}", phone):
         return page(request, "auth.html", mode="login", error="Enter a valid phone number.", prefill_email=email)
+    if email not in {"admin@sentinelproc.local", "analyst@sentinelproc.local"}:
+        return page(request, "auth.html", mode="login", error="Phone OTP is available only for the seeded demo operators.", prefill_email=email)
     if otp.strip() != "739204":
         return page(request, "auth.html", mode="login", error="The demo OTP is incorrect.", prefill_email=email)
     with SessionLocal() as db:
