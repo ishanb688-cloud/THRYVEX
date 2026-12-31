@@ -98,10 +98,18 @@ def _posture() -> int:
     return max(45, 100 - threats * 9)
 
 
+@router.post("/session")
+def start_operator_session(request: Request):
+    actor = _operator(request)
+    if not request.session.get("governance_audited"):
+        _audit(f"Operator session opened: {actor['name']}", actor["email"])
+        request.session["governance_audited"] = True
+    return {"operator": actor, "session_active": True}
+
+
 @router.get("/bootstrap")
 def bootstrap(request: Request):
     actor = _operator(request)
-    _audit(f"Operator session opened: {actor['name']}", actor["email"])
     enabled = {r["id"] for r in RULE_ROWS if r["enabled"]}
     active = [p for p in PROCESS_ROWS if p["threat"] != "clean" and p["rule"] in enabled]
     with SessionLocal() as db:
