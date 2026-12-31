@@ -346,3 +346,40 @@ nav a:not(.nav-cta):hover{color:#7654ed}
 @media(prefers-reduced-motion:reduce){
  .metric-card:hover,.panel:hover,.feature:hover{transform:none}
 }
+
+
+/* Cinematic 3D stage — layered over the existing THRYVEX hero copy. */
+.cinema-hero{isolation:isolate;min-height:760px;height:min(900px,calc(100svh - 76px));}
+.cinema-media{position:absolute;inset:0;overflow:hidden;z-index:0;opacity:1}
+.cinema-video{width:100%;height:100%;object-fit:cover;opacity:.2;filter:saturate(.72) hue-rotate(215deg) contrast(1.05)}
+.cinema-video-shade{position:absolute;inset:0;background:linear-gradient(90deg,#f8f5ff 0%,#f8f5ffed 34%,#f3efff9c 58%,#e8e0ff28 100%),linear-gradient(0deg,#f7f4ff 0%,transparent 22%,transparent 78%,#f7f4ff55 100%)}
+.cinema-scene3d{position:absolute;inset:0;z-index:1;opacity:.96;mix-blend-mode:multiply;pointer-events:auto}
+.cinema-scene3d canvas{display:block;width:100%;height:100%}
+.cinema-topline,.cinema-copy,.cinema-index,.cinema-side-note{z-index:2}
+.cinema-copy{position:relative;z-index:3;max-width:650px;pointer-events:none}
+.cinema-copy a,.cinema-copy .eyebrow{pointer-events:auto}
+.cinema-copy h1{text-shadow:0 8px 34px #8d78c51c}
+.cinema-copy>p{max-width:440px}
+.cinema-index{z-index:3}
+.cinema-side-note{z-index:3}
+.cinema-hero:after{content:"";position:absolute;z-index:1;right:4%;top:12%;width:min(48vw,680px);height:72%;border:1px solid #8f7bd21c;border-radius:48%;transform:rotate(-19deg);pointer-events:none;box-shadow:0 0 90px #8e76df12,inset 0 0 80px #8e76df0b}
+.cinema-copy .eyebrow{box-shadow:0 8px 30px #5e46a00c}
+.ticker{position:relative;z-index:2}
+.feature{transform-style:preserve-3d;perspective:900px}
+.feature-art{transform-style:preserve-3d}
+.feature-art>*{filter:drop-shadow(0 18px 22px #4c34851c)}
+.feature:hover .feature-art{transform:perspective(900px) rotateX(2deg) translateY(-3px);transition:transform .45s cubic-bezier(.2,.8,.2,1)}
+@media(max-width:900px){
+ .cinema-hero{min-height:740px;height:auto}
+ .cinema-scene3d{inset:8% -12% 0 18%;opacity:.56}
+ .cinema-video-shade{background:linear-gradient(90deg,#f8f5ff 0%,#f8f5ffeb 48%,#f3efff82 100%),linear-gradient(0deg,#f7f4ff 0%,transparent 30%)}
+ .cinema-copy{max-width:600px}
+}
+@media(max-width:560px){
+ .cinema-hero{min-height:720px}
+ .cinema-scene3d{inset:18% -42% 0 2%;opacity:.34}
+ .cinema-copy{max-width:100%;pointer-events:auto}
+ .cinema-copy h1{max-width:440px}
+ .cinema-hero:after{right:-35%;top:23%;width:90vw;height:52%}
+}
+@media(prefers-reduced-motion:reduce){.cinema-scene3d{display:none}.feature:hover .feature-art{transform:none}}
