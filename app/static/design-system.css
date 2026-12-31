@@ -130,3 +130,219 @@ input,select{border-radius:8px}
 .auth-form-side{min-height:960px}
 @media(max-width:900px){.auth-card-stage{height:860px}.auth-form-side{min-height:960px}}
 @media(max-width:560px){.auth-card-stage{height:900px}.auth-form-side{min-height:1000px}.auth-signup-providers .auth-social-button{font-size:11px}}
+
+
+/* THRYVEX lavender product experience — reference-led visual rebuild.
+   Keeps the existing templates, form controls, API hooks and page structure intact. */
+:root{
+  --tvx-ink:#211b3a;
+  --tvx-paper:#f7f4ff;
+  --tvx-accent:#7654ed;
+  --tvx-muted:#77718d;
+  --tvx-line:rgba(74,58,126,.15);
+  --paper:#f7f4ff;
+  --ink:#211b3a;
+  --orange:#7654ed;
+  --muted:#77718d;
+  --line:rgba(74,58,126,.15);
+  --tvx-lilac:#e9e1ff;
+  --tvx-violet:#6d4ce8;
+  --tvx-coral:#ff8d79;
+  --tvx-mint:#b7f0dc;
+  --tvx-white:#fff;
+}
+body{background:#f7f4ff;color:#211b3a}
+.grain{opacity:.035}
+.topbar{height:76px;padding-inline:clamp(20px,6vw,92px);background:rgba(250,248,255,.88);border-bottom:1px solid #e8e1f5;backdrop-filter:blur(18px)}
+.brand{letter-spacing:.09em;color:#282044}
+.brand-mark{width:38px;height:38px;border:0;border-radius:13px;transform:none;background:linear-gradient(145deg,#8c70f4,#6040d5);color:#fff;font:800 20px var(--sans);box-shadow:0 8px 18px #7654ed35}
+.brand small{color:#8c83a5}
+nav{gap:clamp(16px,2.6vw,34px);color:#625a7d}
+nav a:not(.nav-cta):hover{color:#7654ed}
+.nav-cta{border:0;border-radius:999px;padding:13px 20px;background:#6d4ce8;color:#fff;box-shadow:0 8px 20px #7654ed2b}
+.nav-cta span{color:#d7caff}
+.button,.nav-cta{border-radius:999px}
+.button.dark{background:#6d4ce8;color:#fff;box-shadow:0 10px 24px #7654ed30}
+.button.dark span{color:#e0d7ff}
+.button.paper{background:#fff;color:#34275f;box-shadow:0 12px 30px #26164c20}
+.button.outline{border:1px solid #d7cdef;color:#473a70}
+:focus-visible{outline-color:#7654ed!important}
+
+/* Landing: airy lavender canvas, bright product window and layered cards. */
+.cinema-hero{height:min(790px,calc(100vh - 76px));min-height:660px;background:radial-gradient(ellipse at 78% 44%,#e6dcff 0%,#f1ebff 34%,#faf8ff 72%);color:#251d43;overflow:hidden}
+.cinema-media{opacity:1}
+.cinema-video{opacity:.13;filter:saturate(.55) hue-rotate(225deg)}
+.cinema-video-shade{background:linear-gradient(90deg,#f8f5ff 0%,#f8f5ffed 42%,#eee7ff70 100%)}
+.cinema-scene3d{opacity:.32;mix-blend-mode:multiply}
+.cinema-topline{color:#8a80a5}
+.cinema-copy{max-width:720px;padding-top:clamp(150px,19vh,220px)}
+.cinema-copy .eyebrow{color:#786c9c;background:#fff9;border:1px solid #e6def8;border-radius:999px;padding:10px 14px;width:max-content;max-width:100%;font-size:9px}
+.cinema-copy .eyebrow i{background:#8a6af0;box-shadow:0 0 0 5px #8a6af01c}
+.cinema-copy h1{font-size:clamp(58px,8vw,112px);line-height:.88;letter-spacing:-.09em;color:#282047;margin:28px 0 22px}
+.cinema-copy h1 em{color:#7654ed;font-style:normal}
+.cinema-copy>p{max-width:470px;color:#716987;font-size:14px;line-height:1.85}
+.hero-actions{gap:18px;margin-top:30px}
+.cinema-link{color:#655a85;border-bottom-color:#bcb1dc}
+.cinema-link span{color:#7654ed}
+.cinema-index{color:#847b9d}
+.cinema-index>span:first-child{color:#7654ed}
+.cinema-side-note{color:#958bab}
+.ticker{background:#7555eb;color:#fff;padding:17px 0;font-size:10px}
+.ticker b{color:#c8f4e4}
+.manifesto{background:#fbfaff;padding-top:110px;padding-bottom:110px}
+.section-index{color:#968bad}
+.kicker{color:#7654ed}
+.manifesto h2,.closing h2{color:#2a2149}
+.manifesto h2 em,.closing h2 em{color:#7654ed}
+.manifesto-text{color:#77708e}
+.feature-grid{gap:14px;padding:0 clamp(18px,5vw,76px) 90px;background:#fbfaff;min-height:0}
+.feature{min-height:520px;border-radius:28px;padding:28px 28px 34px;box-shadow:0 18px 50px #3b286b0b}
+.feature-dark{background:linear-gradient(155deg,#ddd2ff,#c9b9ff);color:#2c2055}
+.feature-paper{background:linear-gradient(155deg,#fff,#f0eaff);color:#2c2055;border:1px solid #e9e1f6}
+.feature-orange{background:linear-gradient(155deg,#ffd8cf,#ffbcae);color:#45263c}
+.feature-art{height:250px;margin:16px -6px 18px;border-radius:22px;background:linear-gradient(145deg,#ffffff90,#ffffff22);overflow:hidden}
+.feature-dark .server-stack i{background:linear-gradient(90deg,#5b43a8,#a38ce9 48%,#5941a2);border-color:#c7b7ff}
+.feature-dark .server-stack i:before{background:#a8f1d9;box-shadow:0 18px #f5edff,0 36px #a8f1d9,0 54px #f5edff}
+.feature-paper .data-disc{background:repeating-radial-gradient(circle,#8c72dc 0 2px,#ded5ff 3px 6px);box-shadow:inset -20px -20px 40px #58439c30,15px 20px 30px #6a51a326}
+.feature-paper .data-orbit{border-color:#ff907c}
+.feature-orange .signal-wave{border-color:#a64e72;box-shadow:0 0 0 18px #fff5,0 0 0 38px #fff3}
+.feature h3{font-size:clamp(32px,3vw,44px)}
+.feature p{opacity:.78}
+.feature-tag{left:28px;bottom:24px}
+.closing{background:radial-gradient(ellipse at 75% 15%,#8062e7,#38266f 58%,#251b49);color:#fff;padding:100px 8vw 30px}
+.closing:after{color:#ffffff0b}
+.closing h2{color:#fff}
+.closing h2 em{color:#c9f3e4}
+.closing-kicker,.closing-bottom{color:#d2c8f1}
+.closing-bottom{border-color:#ffffff2b}
+
+/* Auth: bright lilac canvas and elevated white identity card. */
+.auth-experience{background:#f5f1ff}
+.auth-world{background:radial-gradient(ellipse at 68% 34%,#9a83ef 0%,#7055d9 42%,#3d2b83 100%);color:#fff}
+.auth-world-video{background:radial-gradient(ellipse at 72% 45%,#c8b9ff70,transparent 50%),linear-gradient(140deg,#8068e9,#49328f)}
+.auth-world-grid{opacity:.14;background-image:linear-gradient(#fff 1px,transparent 1px),linear-gradient(90deg,#fff 1px,transparent 1px)}
+.auth-world-glow{background:radial-gradient(circle,#c9f3e450,transparent 68%)}
+.auth-brand .brand-mark{background:#fff;color:#6d4ce8}
+.auth-brand small,.auth-world-footer{color:#e1d9ff}
+.auth-world-copy h1{color:#fff}
+.auth-world-copy h1 em{color:#c9f3e4}
+.auth-world-copy p{color:#eee9ff}
+.auth-form-side{background:radial-gradient(ellipse at 55% 40%,#eee8ff 0%,#f8f6ff 65%,#fff 100%);color:#2b224b}
+.auth-form-top,.auth-form-bottom{color:#8a81a4}
+.auth-form-top a{color:#5f4b9b}
+.auth-card-stage{max-width:520px}
+.auth-card-face{border:1px solid #fff;background:linear-gradient(155deg,#fff,#f8f5ff 70%,#eee8ff);color:#2b224b;border-radius:30px;box-shadow:0 30px 90px #4c34852b,inset 0 1px #fff;backdrop-filter:blur(22px)}
+.auth-card-face:before{background:radial-gradient(ellipse at 90% 0%,#b9a5ff42,transparent 46%),radial-gradient(ellipse at 0% 100%,#c5f5e744,transparent 40%)}
+.auth-card-brand{color:#332653}
+.auth-mini-mark{border:0;border-radius:11px;background:linear-gradient(145deg,#8c70f4,#6546dc);color:#fff;transform:none;font-style:normal}
+.auth-card-brand small{color:#9489ad}
+.auth-card-status{color:#7b7197}
+.auth-card-kicker{color:#8168d5}
+.auth-card-face h2{color:#2b224b}
+.auth-card-face h2 em{color:#7654ed}
+.auth-card-intro{color:#817894}
+.operator-auth-heading h3{color:#332653}
+.operator-auth-heading p{color:#837a98}
+.auth-social-button{border:1px solid #e3dcf2;background:#fff;color:#45376c;border-radius:14px;box-shadow:0 5px 16px #39266b0a}
+.auth-social-button:hover{border-color:#a996f0;background:#f9f6ff;box-shadow:0 10px 24px #7654ed18}
+.auth-fields label{color:#827796}
+.auth-fields input{border:1px solid #e1d9f0;border-radius:13px;background:#fff;color:#2b224b;box-shadow:inset 0 1px 2px #3b2b5c08}
+.auth-fields input::placeholder{color:#aaa2b9}
+.auth-fields input:focus{border-color:#8b70ef;box-shadow:0 0 0 4px #8b70ef1c;background:#fff}
+.password-toggle{color:#8b7da9}
+.auth-input-hint{color:#938aa6}
+.auth-dots i{background:#8b70ef}
+.auth-glass-submit{border:0;border-radius:14px;background:linear-gradient(100deg,#7654ed,#9a7cf7);color:#fff;box-shadow:0 12px 28px #7654ed35}
+.auth-glass-submit:hover{background:linear-gradient(100deg,#6744df,#8d6ef0)}
+.auth-flip-prompt{color:#817894}
+.auth-flip-prompt a{color:#6d4ce8;border-bottom-color:#b5a5ef}
+.auth-card-foot{color:#9b91b0;border-top-color:#e9e2f4}
+.auth-form-bottom{color:#948aa9}
+.auth-error{background:#fff0f0;border-color:#f4c5c5;color:#a23d49}
+.operator-auth-message{background:#fff7e8;border-color:#f0d8aa;color:#77531e}
+.auth-signup-divider{color:#a198b2}
+.auth-signup-divider:before,.auth-signup-divider:after{background:#e5def0}
+
+/* Console: consistent soft panels, violet actions and mint health signals. */
+.console-page{background:#f7f4ff}
+.console-shell{background:#f7f4ff}
+.sidebar{background:#30245b;color:#eee9ff;border-right:1px solid #493a7b}
+.sidebar .side-label,.sidebar .side-bottom{color:#c1b7e5}
+.side-link{color:#ded7f7;border-radius:12px}
+.side-link:hover,.side-link.active{background:#ffffff17;color:#fff}
+.side-bottom .status-dot,.status-dot{background:#8ce5c5}
+.console-main{background:#f7f4ff}
+.welcome-copy h1{color:#2a2149}
+.welcome-copy h1 em{color:#7654ed}
+.welcome-period{color:#ff907c}
+.welcome-date,.console-heading .eyebrow{color:#8068ca}
+.weather-card{background:linear-gradient(145deg,#7355df,#4b348f);border:1px solid #a18ce8;color:#fff;border-radius:22px;box-shadow:0 18px 40px #5b43a51c}
+.weather-top,.weather-location{color:#e0d9ff}
+.weather-icon{color:#c8f3e3}
+.weather-card:after{background:radial-gradient(circle,#c9f3e450,transparent 70%)}
+.metric-card,.panel{background:#fff;border:1px solid #ebe5f5;border-radius:22px;box-shadow:0 12px 32px #3c286b0b}
+.metric-card>span,.panel-kicker{color:#8a7da8}
+.metric-card strong{color:#34275f}
+.metric-card small,.muted,.tiny-note{color:#89819c}
+.panel-head{border-color:#eee8f6}
+.panel h2{color:#302450}
+.live-pill{background:#f0ebff;color:#7255c6;border:1px solid #e4dcfb}
+.live-pill i{background:#5ccba5;box-shadow:0 0 0 4px #5ccba51f}
+.connection-row{border:1px solid #eee9f6;background:#fff}
+.connection-row:hover{background:#faf8ff;border-color:#d8cdf8}
+.bar{background:#eeeaf6}
+.bar i{background:linear-gradient(90deg,#8b70ef,#b3a0ff)}
+.state.online{color:#258b6b}
+.planned-panel{background:linear-gradient(145deg,#fff,#faf8ff)}
+.roadmap span{border-color:#ece6f5}
+.roadmap b{color:#7654ed}
+.modal-backdrop{background:#24183d99;backdrop-filter:blur(12px)}
+.modal{background:#fff;border:1px solid #eee8f8;border-radius:24px;color:#2b224b}
+.modal h2 em{color:#7654ed}
+.stack-form input,.stack-form select,.agent-create input{border:1px solid #e1d9f0;border-radius:12px;background:#fff;color:#2b224b}
+.stack-form input:focus,.stack-form select:focus,.agent-create input:focus{outline:0;border-color:#8b70ef;box-shadow:0 0 0 4px #8b70ef1c}
+.form-message{border-radius:12px}
+#agentTokenPanel pre{background:#30245b;border-radius:12px}
+
+/* Interaction polish: spring-like lift, gentle focus and accessible motion. */
+.metric-card,.panel,.feature,.auth-social-button,.side-link,.connection-row{transition:transform .28s cubic-bezier(.2,.8,.2,1),box-shadow .28s,border-color .28s,background .28s}
+.metric-card:hover,.panel:hover{transform:translateY(-3px);box-shadow:0 20px 44px #4c348518}
+.feature:hover{transform:translateY(-5px);box-shadow:0 24px 54px #4c34851c}
+.auth-social-button:active,.button:active,.nav-cta:active{transform:scale(.98)}
+@media(max-width:900px){
+ .cinema-hero{height:auto;min-height:700px}
+ .cinema-copy{padding-top:170px;padding-bottom:110px}
+ .feature-grid{grid-template-columns:1fr;padding-inline:20px}
+ .feature{min-height:470px}
+ .feature-art{height:220px}
+ .auth-world{min-height:520px}
+ .auth-form-side{background:#f7f4ff}
+}
+@media(max-width:560px){
+ .topbar{height:68px;padding-inline:18px}
+ nav{gap:12px;font-size:8px}
+ nav a[href="/#platform"],nav a[href="/#infrastructure"]{display:none}
+ .nav-cta{padding:11px 13px}
+ .cinema-hero{min-height:680px}
+ .cinema-copy{padding:155px 22px 110px}
+ .cinema-copy h1{font-size:clamp(54px,15vw,76px)}
+ .cinema-copy>p{font-size:13px}
+ .cinema-topline{left:20px;right:20px;font-size:7px}
+ .cinema-index{left:22px;right:22px;bottom:22px}
+ .manifesto{padding:76px 24px;grid-template-columns:1fr;gap:16px}
+ .manifesto-text{margin-top:0}
+ .feature-grid{padding:0 16px 60px;gap:12px}
+ .feature{min-height:450px;padding:24px}
+ .feature-tag{left:24px}
+ .closing{padding:76px 24px 24px}
+ .closing-bottom{gap:10px;flex-wrap:wrap;margin-top:70px}
+ .auth-world{min-height:470px;padding:24px}
+ .auth-world-copy{left:24px;right:24px}
+ .auth-world-copy h1{font-size:52px}
+ .auth-world-footer{left:24px;right:24px;gap:8px;font-size:6px}
+ .auth-form-side{padding:22px 14px}
+ .auth-card-face{border-radius:24px}
+}
+@media(prefers-reduced-motion:reduce){
+ .metric-card:hover,.panel:hover,.feature:hover{transform:none}
+}
