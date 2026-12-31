@@ -14,7 +14,7 @@
   </aside>
   <section class="console-main">
     <div class="console-heading">
-      <div><div class="eyebrow"><i></i> THRYVEX / ENDPOINT GOVERNANCE</div><h1>{{ page_title }}</h1><p class="muted">Operator: {{ display_name }} · Endpoint: <span id="endpointName">{{ endpoint }}</span></p></div>
+      <div><div class="eyebrow"><i></i> THRYVEX / ENDPOINT GOVERNANCE</div><p id="operatorGreeting" class="muted"></p><h1>{{ page_title }}</h1><p class="muted">Operator: {{ display_name }} · Endpoint: <span id="endpointName">{{ endpoint }}</span></p></div>
       <div style="display:flex;gap:10px;align-items:center">
         <button class="button outline" id="exportState" type="button">Export JSON</button>
         <button class="button dark" id="simulateThreat" type="button">Simulate threat</button>
@@ -58,4 +58,4 @@
   </section>
 </main>
 {% endblock %}
-{% block scripts %}<script>window.THRYVEX_GOVERNANCE = {module: {{ module|tojson }}, role: {{ role|tojson }}, endpoints: {{ endpoints|tojson }}, endpoint: {{ endpoint|tojson }}};</script><script src="/static/governance-motion.js?v=1"></script><script src="/static/governance.js"></script>{% endblock %}
+{% block scripts %}<script>window.THRYVEX_GOVERNANCE = {module: {{ module|tojson }}, role: {{ role|tojson }}, operatorName: {{ display_name|tojson }}, endpoints: {{ endpoints|tojson }}, endpoint: {{ endpoint|tojson }}};</script><script src="/static/governance-motion.js?v=1"></script><script src="/static/governance.js"></script>{% endblock %}
