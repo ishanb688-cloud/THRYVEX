@@ -202,7 +202,7 @@ def services(request: Request):
 
 @router.patch("/services/{service_name}")
 async def toggle_service(service_name: str, request: Request):
-    actor = _admin(request)
+    actor = _operator(request)
     data = await request.json()
     desired = str(data.get("status", "")).lower()
     if desired not in {"running", "stopped"}:
@@ -223,7 +223,7 @@ def rules(request: Request):
 
 @router.patch("/rules/{rule_id}")
 async def toggle_rule(rule_id: str, request: Request):
-    actor = _admin(request)
+    actor = _operator(request)
     data = await request.json()
     row = next((r for r in RULE_ROWS if r["id"] == rule_id.upper()), None)
     if row is None:
