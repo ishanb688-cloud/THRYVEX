@@ -90,12 +90,18 @@ def _admin(request: Request) -> dict[str, str]:
     return actor
 
 
-def _posture() -> int:
+def _threat_count() -> int:
     enabled = {r["id"] for r in RULE_ROWS if r["enabled"]}
     threats = sum(1 for p in PROCESS_ROWS if p["threat"] != "clean" and p["rule"] in enabled)
-    threats += sum(1 for s in SERVICE_ROWS if s["flagged"] and s["status"] == "running")
-    threats += sum(1 for s in STARTUP_ROWS if s["status"] == "temp_persistence")
-    return max(45, 100 - threats * 9)
+    if "R-02" in enabled:
+        threats += sum(1 for service in SERVICE_ROWS if service["flagged"] and service["status"] == "running")
+    if "R-04" in enabled:
+        threats += sum(1 for startup in STARTUP_ROWS if startup["status"] == "temp_persistence")
+    return threats
+
+
+def _posture() -> int:
+    return max(45, 100 - _threat_count() * 9)
 
 
 @router.post("/session")
@@ -130,7 +136,7 @@ def bootstrap(request: Request):
         "modules": ["overview", "processes", "services", "rules", "governance"],
         "overview": {
             "total_processes": len(PROCESS_ROWS),
-            "active_anomalies": len(active),
+            "active_anomalies": _threat_count(),
             "total_services": len(SERVICE_ROWS),
             "posture_score": _posture(),
         },
@@ -179,7 +185,7 @@ def _overview_data() -> dict[str, int]:
     enabled = {r["id"] for r in RULE_ROWS if r["enabled"]}
     return {
         "total_processes": len(PROCESS_ROWS),
-        "active_anomalies": sum(1 for p in PROCESS_ROWS if p["threat"] != "clean" and p["rule"] in enabled),
+        "active_anomalies": _threat_count(),
         "total_services": len(SERVICE_ROWS),
         "posture_score": _posture(),
     }
