@@ -206,7 +206,7 @@ def signup(request: Request, display_name: str = Form(...), email: str = Form(..
                     prefill_name=pending.get("display_name", "") if pending else display_name)
     if not display_name or len(display_name) > 120:
         return signup_error("Enter your name (up to 120 characters).")
-    if not re.fullmatch(r"[^@\\s]+@[^\\s]+\\.[^\\s]+", email):
+    if not re.fullmatch(r"[^@\s]+@[^\s]+\.[^\s]+", email):
         return signup_error("Enter a valid email.")
     if pending and pending.get("email") != email:
         return signup_error("Use the same verified email returned by your identity provider.")
@@ -238,7 +238,7 @@ def login(request: Request, email: str = Form(...), password: str = Form(...)):
     email = email.strip().lower()
     with SessionLocal() as db:
         user = db.scalar(select(User).where(User.email == email))
-        if user is None and re.fullmatch(r"[^@\\s]+@[^\\s]+\\.[^\\s]+", email):
+        if user is None and re.fullmatch(r"[^@\s]+@[^\s]+\.[^\s]+", email):
             return RedirectResponse("/signup?email=" + quote(email, safe=""), status_code=303)
         if not user or not verify_password(password, user.password_hash):
             return page(request, "auth.html", mode="login", error="Email or password is incorrect.", prefill_email=email)
@@ -250,8 +250,8 @@ def login(request: Request, email: str = Form(...), password: str = Form(...)):
 @app.post("/auth/phone/verify")
 def phone_otp_verify(request: Request, email: str = Form(...), phone: str = Form(...), otp: str = Form(...)):
     email = email.strip().lower()
-    phone = re.sub(r"[\\s()-]", "", phone.strip())
-    if not re.fullmatch(r"\\+?[1-9]\\d{7,14}", phone):
+    phone = re.sub(r"[\s()-]", "", phone.strip())
+    if not re.fullmatch(r"\+?[1-9]\d{7,14}", phone):
         return page(request, "auth.html", mode="login", error="Enter a valid phone number.", prefill_email=email)
     if otp.strip() != "739204":
         return page(request, "auth.html", mode="login", error="The demo OTP is incorrect.", prefill_email=email)
