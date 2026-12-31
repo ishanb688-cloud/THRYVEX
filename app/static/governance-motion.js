@@ -50,6 +50,7 @@ function navigate(url,dir=1){
 window.THRYVEXNavigate=navigate;
 document.addEventListener("DOMContentLoaded",()=>{
  document.body.classList.add("tvx-governance-arrive");
+ setup3D();
  document.querySelectorAll('.sidebar a.side-link[href^="/console/"]').forEach(a=>a.addEventListener("click",e=>{
   if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
   const target=new URL(a.href,location.origin);if(target.pathname===location.pathname)return;
