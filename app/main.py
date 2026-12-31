@@ -223,6 +223,8 @@ def signup(request: Request, display_name: str = Form(...), email: str = Form(..
                                 provider_user_id=pending["provider_user_id"], email=email))
         db.commit()
         db.refresh(user)
+        from .endpoint_governance import OPERATORS
+        OPERATORS[email] = {"name": display_name, "role": "analyst"}
         request.session.clear()
         request.session["uid"] = user.id
     return RedirectResponse("/console", status_code=303)
