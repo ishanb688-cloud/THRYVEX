@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}{{ page_title }} — THRYVEX{% endblock %}
+{% block bodyclass %}console-page{% endblock %}
+{% block content %}
+<main class="console-shell">
+  <aside class="sidebar">
+    <div class="side-label">ENDPOINT GOVERNANCE</div>
+    {% for key,label,glyph in modules %}
+      <a class="side-link {% if module == key %}active{% endif %}" href="/console/{{ key }}"><span>{{ glyph }}</span><span>{{ label }}</span></a>
+    {% endfor %}
+    <div class="side-bottom"><span class="status-dot"></span> GOVERNANCE NODE <small>{{ endpoint }}</small></div>
+  </aside>
+  <section class="console-main">
+    <div class="console-heading">
+      <div><div class="eyebrow"><i></i> THRYVEX / ENDPOINT GOVERNANCE</div><h1>{{ page_title }}</h1><p class="muted">Operator: {{ display_name }} · Endpoint: <span id="endpointName">{{ endpoint }}</span></p></div>
+      <div style="display:flex;gap:10px;align-items:center">
+        <button class="button outline" id="exportState" type="button">Export JSON</button>
+        <button class="button dark" id="simulateThreat" type="button">Simulate threat</button>
+      </div>
+    </div>
+    <div class="panel" style="margin-bottom:18px">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap">
+        <div><span class="panel-kicker">ENDPOINT SELECTOR</span><div class="muted">Choose the machine being inspected</div></div>
+        <select id="endpointSelect" aria-label="Select endpoint" style="min-width:240px;padding:12px;border-radius:8px"><option>DESKTOP-SOC01</option><option>SRV-FINANCE-02</option><option>LAPTOP-EXEC-07</option></select>
+      </div>
+    </div>
+
+    {% if module == 'overview' %}
+    <div class="metric-row">
+      <div class="metric-card"><span>TOTAL PROCESSES</span><strong id="totalProcesses">—</strong><small>Observed process entries</small></div>
+      <div class="metric-card"><span>ACTIVE ANOMALIES</span><strong id="activeAnomalies">—</strong><small>Enabled detection rules</small></div>
+      <div class="metric-card"><span>TOTAL SERVICES</span><strong id="totalServices">—</strong><small>Service inventory</small></div>
+      <div class="metric-card"><span>POSTURE SCORE</span><strong id="postureScore">—</strong><small>Embedded telemetry assessment</small></div>
+    </div>
+    <div class="console-grid">
+      <section class="panel"><div class="panel-head"><div><span class="panel-kicker">PROCESS LINEAGE</span><h2>Flagged activity</h2></div><span class="live-pill">INSPECTABLE</span></div><div id="flaggedProcesses" class="connection-list">Loading…</div></section>
+      <section class="panel"><div class="panel-head"><div><span class="panel-kicker">AUDIT TRAIL</span><h2>Recent events</h2></div><span class="live-pill">CHRONOLOGICAL</span></div><div id="auditFeed" class="connection-list">Loading…</div></section>
+    </div>
+    {% elif module == 'processes' %}
+    <section class="panel"><div class="panel-head"><div><span class="panel-kicker">PROCESS INVENTORY</span><h2>Running processes</h2></div><input id="processSearch" placeholder="Search PID, process or parent…" aria-label="Search processes" style="max-width:320px"></div><div id="processList" class="connection-list">Loading processes…</div></section>
+    <section class="panel" id="processInspector" hidden style="margin-top:18px"><div class="panel-head"><div><span class="panel-kicker">PROCESS INSPECTOR</span><h2 id="inspectTitle">Select a process</h2></div><button class="mini-btn" id="closeInspector" type="button">CLOSE</button></div><pre id="inspectDetails" style="white-space:pre-wrap"></pre><button class="button dark" id="terminateProcess" type="button" hidden>Terminate process (admin)</button></section>
+    {% elif module == 'services' %}
+    <div class="console-grid"><section class="panel"><div class="panel-head"><div><span class="panel-kicker">WINDOWS SERVICES</span><h2>Service inventory</h2></div></div><div id="serviceList" class="connection-list">Loading services…</div></section><section class="panel"><div class="panel-head"><div><span class="panel-kicker">STARTUP REGISTRY</span><h2>Startup entries</h2></div></div><div id="startupList" class="connection-list">Loading startup entries…</div></section></div>
+    {% elif module == 'rules' %}
+    <section class="panel"><div class="panel-head"><div><span class="panel-kicker">DETECTION ENGINE</span><h2>Governance rules</h2></div><span class="live-pill">R-01 — R-04</span></div><div id="ruleList" class="connection-list">Loading rules…</div></section>
+    {% elif module == 'governance' %}
+    <section class="panel"><div class="panel-head"><div><span class="panel-kicker">ACCESS GOVERNANCE</span><h2>Operators & permissions</h2></div><span class="live-pill">ROLE BASED ACCESS</span></div><div id="operatorList" class="connection-list">Loading operators…</div></section>
+    {% endif %}
+
+    <div class="panel" style="margin-top:18px">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+        <span class="tiny-note">Use ← and → to switch pages. Escape closes the process inspector.</span>
+        <div style="display:flex;gap:10px"><button class="button outline" id="previousPage" type="button">← Previous</button><span class="muted" id="pageCounter">{{ page_index + 1 }} / 5</span><button class="button dark" id="nextPage" type="button">Next →</button></div>
+      </div>
+    </div>
+  </section>
+</main>
+{% endblock %}
+{% block scripts %}<script>window.THRYVEX_GOVERNANCE = {module: {{ module|tojson }}, role: {{ role|tojson }}, endpoints: {{ endpoints|tojson }}};</script><script src="/static/governance.js"></script>{% endblock %}
