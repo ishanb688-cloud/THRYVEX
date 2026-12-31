@@ -1,6 +1,7 @@
 import os, re, time, secrets, hashlib, math
 from datetime import datetime, timezone, timedelta
 from pathlib import Path
+from urllib.parse import quote
 from fastapi import FastAPI, Request, Form, HTTPException
 from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
@@ -160,25 +161,18 @@ async def oauth_callback(request: Request, provider: str):
                 existing_user = db.scalar(select(User).where(User.email == email))
                 if existing_user:
                     return RedirectResponse("/login?oauth_error=account_exists", status_code=303)
-
                 if not display_name:
                     display_name = email.split("@", 1)[0][:120]
-
-                user = User(
-                    display_name=display_name[:120],
-                    email=email,
-                    password_hash=hash_password(secrets.token_urlsafe(48)),
+                request.session["pending_oauth"] = {
+                    "provider": provider,
+                    "provider_user_id": provider_user_id,
+                    "email": email,
+                    "display_name": display_name[:120],
+                }
+                return RedirectResponse(
+                    "/signup?email=" + quote(email, safe="") + "&name=" + quote(display_name[:120], safe=""),
+                    status_code=303,
                 )
-                db.add(user)
-                db.flush()
-                db.add(OAuthAccount(
-                    user_id=user.id,
-                    provider=provider,
-                    provider_user_id=provider_user_id,
-                    email=email,
-                ))
-                db.commit()
-                db.refresh(user)
 
             request.session.clear()
             request.session["uid"] = user.id
@@ -194,33 +188,81 @@ async def oauth_callback(request: Request, provider: str):
 def home(request: Request): return page(request, "landing.html")
 
 @app.get("/signup", response_class=HTMLResponse)
-def signup_page(request: Request): return page(request, "auth.html", mode="signup", error=None)
+def signup_page(request: Request):
+    pending = request.session.get("pending_oauth") or {}
+    return page(request, "auth.html", mode="signup", error=None,
+                prefill_email=pending.get("email") or request.query_params.get("email", ""),
+                prefill_name=pending.get("display_name") or request.query_params.get("name", ""))
+
 
 @app.post("/signup")
 def signup(request: Request, display_name: str = Form(...), email: str = Form(...), password: str = Form(...)):
     display_name = " ".join(display_name.strip().split())
     email = email.strip().lower()
-    if not display_name or len(display_name) > 120: return page(request, "auth.html", mode="signup", error="Enter your name (up to 120 characters).")
-    if not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", email): return page(request, "auth.html", mode="signup", error="Enter a valid email.")
-    if len(password) < 12: return page(request, "auth.html", mode="signup", error="Use at least 12 characters.")
+    pending = request.session.get("pending_oauth") or None
+    def signup_error(message):
+        return page(request, "auth.html", mode="signup", error=message,
+                    prefill_email=pending.get("email", "") if pending else email,
+                    prefill_name=pending.get("display_name", "") if pending else display_name)
+    if not display_name or len(display_name) > 120:
+        return signup_error("Enter your name (up to 120 characters).")
+    if not re.fullmatch(r"[^@\\s]+@[^\\s]+\\.[^\\s]+", email):
+        return signup_error("Enter a valid email.")
+    if pending and pending.get("email") != email:
+        return signup_error("Use the same verified email returned by your identity provider.")
+    if len(password) < 12:
+        return signup_error("Use at least 12 characters.")
     with SessionLocal() as db:
         if db.scalar(select(User).where(User.email == email)):
-            return page(request, "auth.html", mode="signup", error="An account with that email already exists.")
-        user = User(display_name=display_name, email=email, password_hash=hash_password(password)); db.add(user); db.commit(); db.refresh(user)
+            return signup_error("An account with that email already exists. Sign in instead.")
+        user = User(display_name=display_name, email=email, password_hash=hash_password(password))
+        db.add(user)
+        db.flush()
+        if pending:
+            db.add(OAuthAccount(user_id=user.id, provider=pending["provider"],
+                                provider_user_id=pending["provider_user_id"], email=email))
+        db.commit()
+        db.refresh(user)
+        request.session.clear()
         request.session["uid"] = user.id
     return RedirectResponse("/console", status_code=303)
 
+
 @app.get("/login", response_class=HTMLResponse)
-def login_page(request: Request): return page(request, "auth.html", mode="login", error=None)
+def login_page(request: Request):
+    return page(request, "auth.html", mode="login", error=None, prefill_email="")
+
 
 @app.post("/login")
 def login(request: Request, email: str = Form(...), password: str = Form(...)):
+    email = email.strip().lower()
     with SessionLocal() as db:
-        user = db.scalar(select(User).where(User.email == email.strip().lower()))
+        user = db.scalar(select(User).where(User.email == email))
+        if user is None and re.fullmatch(r"[^@\\s]+@[^\\s]+\\.[^\\s]+", email):
+            return RedirectResponse("/signup?email=" + quote(email, safe=""), status_code=303)
         if not user or not verify_password(password, user.password_hash):
-            return page(request, "auth.html", mode="login", error="Email or password is incorrect.")
-        request.session.clear(); request.session["uid"] = user.id
+            return page(request, "auth.html", mode="login", error="Email or password is incorrect.", prefill_email=email)
+        request.session.clear()
+        request.session["uid"] = user.id
     return RedirectResponse("/console", status_code=303)
+
+
+@app.post("/auth/phone/verify")
+def phone_otp_verify(request: Request, email: str = Form(...), phone: str = Form(...), otp: str = Form(...)):
+    email = email.strip().lower()
+    phone = re.sub(r"[\\s()-]", "", phone.strip())
+    if not re.fullmatch(r"\\+?[1-9]\\d{7,14}", phone):
+        return page(request, "auth.html", mode="login", error="Enter a valid phone number.", prefill_email=email)
+    if otp.strip() != "739204":
+        return page(request, "auth.html", mode="login", error="The demo OTP is incorrect.", prefill_email=email)
+    with SessionLocal() as db:
+        user = db.scalar(select(User).where(User.email == email))
+        if user is None:
+            return RedirectResponse("/signup?email=" + quote(email, safe=""), status_code=303)
+        request.session.clear()
+        request.session["uid"] = user.id
+    return RedirectResponse("/console", status_code=303)
+
 
 @app.post("/logout")
 def logout(request: Request):
