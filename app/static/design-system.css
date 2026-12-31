@@ -95,3 +95,24 @@ input,select{border-radius:8px}
   *,*::before,*::after{scroll-behavior:auto!important;transition-duration:.01ms!important}
   [data-tvx-reveal]{opacity:1!important;transform:none!important}
 }
+
+/* Keep the account experience inside the same three-colour brand system. */
+.auth-form-side{background:radial-gradient(ellipse at 50% 40%,#29332d 0%,var(--tvx-ink) 58%,#111713 100%);color:var(--tvx-paper)}
+.auth-world{background:linear-gradient(145deg,#111713,var(--tvx-ink) 62%,#29332d);color:var(--tvx-paper)}
+.auth-card-face{border-color:rgba(244,242,236,.2);background:linear-gradient(145deg,#25302a,#17201c 58%,#111713);box-shadow:0 30px 90px rgba(0,0,0,.38),inset 0 1px rgba(244,242,236,.12)}
+.auth-card-face:before{background:radial-gradient(ellipse at 80% 0%,rgba(230,109,75,.16),transparent 48%),linear-gradient(120deg,rgba(244,242,236,.06),transparent 42%)}
+.auth-mini-mark{border-color:rgba(230,109,75,.7);color:var(--tvx-accent);font-family:var(--sans)}
+.auth-card-status,.auth-card-brand small,.auth-form-top,.auth-form-bottom{color:#c0c8bf}
+.auth-social-button{border-color:rgba(244,242,236,.2);background:rgba(244,242,236,.055);color:var(--tvx-paper)}
+.auth-social-button:hover{border-color:var(--tvx-accent);background:rgba(230,109,75,.12)}
+.auth-social-button:focus-visible{outline-color:var(--tvx-accent)}
+.auth-card-face h2 em,.auth-world-copy h1 em{color:var(--tvx-accent)}
+.auth-fields input{border-color:rgba(244,242,236,.18);background:rgba(244,242,236,.08);color:var(--tvx-paper)}
+.auth-fields input::placeholder{color:#a9b2a9}
+.auth-fields input:focus{border-color:var(--tvx-accent)}
+.auth-glass-submit{background:var(--tvx-accent);color:var(--tvx-ink);border-radius:8px}
+.auth-glass-submit:hover{background:#ef8665}
+.operator-auth-message{border-color:rgba(230,109,75,.45);background:rgba(230,109,75,.12);color:#f3c5b5}
+.auth-flip-prompt a{color:var(--tvx-accent)}
+.auth-world-grid{opacity:.35}
+.auth-world-glow{background:radial-gradient(circle,rgba(230,109,75,.18),transparent 68%)}
