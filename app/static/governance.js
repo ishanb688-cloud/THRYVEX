@@ -24,6 +24,27 @@ async function loadServices(){const d=await api("/services");$("#serviceList").i
 async function loadRules(){const d=await api("/rules");$("#ruleList").innerHTML=d.map(r=>row(r.id+" · "+r.name,r.description,'<button class="mini-btn" data-rule="'+r.id+'" data-enabled="'+(!r.enabled)+'">'+(r.enabled?"DISABLE":"ENABLE")+'</button>',r.enabled?"enabled":"disabled")).join("");document.querySelectorAll("[data-rule]").forEach(b=>b.onclick=async()=>{try{await api("/rules/"+b.dataset.rule,{method:"PATCH",body:JSON.stringify({enabled:b.dataset.enabled==="true"})});await loadRules()}catch(e){alert(e.message)}})}
 async function loadOperators(){const d=await api("/operators");$("#operatorList").innerHTML=d.map(o=>row(o.name+" · "+o.email,"Operator role",cfg.role==="admin"&&o.email!=="admin@sentinelproc.local"?'<select data-role="'+safe(o.email)+'"><option value="analyst" '+(o.role==="analyst"?"selected":"")+'>Analyst</option><option value="admin" '+(o.role==="admin"?"selected":"")+'>Admin</option></select>':"",o.role)).join("");document.querySelectorAll("[data-role]").forEach(s=>s.onchange=async()=>{try{await api("/operators/role",{method:"PATCH",body:JSON.stringify({email:s.dataset.role,role:s.value})})}catch(e){alert(e.message);await loadOperators()}})}
 async function checkAgent(){const host=$("#agentStatus");if(!host)return;try{const controller=new AbortController();const timeout=setTimeout(()=>controller.abort(),1200);const response=await fetch("http://127.0.0.1:8787/api/health",{signal:controller.signal,mode:"cors"});clearTimeout(timeout);if(!response.ok)throw new Error("Agent health check failed");const health=await response.json();host.textContent="LOCAL AGENT RESPONDS · HEALTH CHECK ONLY · "+(health.product||health.service||"Endpoint agent");host.dataset.state="connected"}catch(e){host.textContent="LOCAL AGENT OFFLINE · Embedded demo telemetry active";host.dataset.state="fallback"}}
-async function load(){checkAgent();try{await api("/session",{method:"POST"});if(cfg.module==="overview")await loadOverview();if(cfg.module==="processes")await loadProcesses();if(cfg.module==="services")await loadServices();if(cfg.module==="rules")await loadRules();if(cfg.module==="governance")await loadOperators()}catch(e){const host=document.querySelector(".console-main");if(host){const p=document.createElement("p");p.className="error";p.textContent=e.message;host.append(p)}}}
+async function load(){
+ checkAgent();
+ const host=document.querySelector(".console-main");
+ const target=$("#processList")||$("#serviceList")||$("#ruleList")||$("#operatorList")||$("#flaggedProcesses");
+ try{
+  await api("/session",{method:"POST"});
+  if(cfg.module==="overview")await loadOverview();
+  if(cfg.module==="processes")await loadProcesses();
+  if(cfg.module==="services")await loadServices();
+  if(cfg.module==="rules")await loadRules();
+  if(cfg.module==="governance")await loadOperators();
+ }catch(e){
+  const message=(e&&e.message)||"Unknown module loading error";
+  console.error("THRYVEX module load failed:",cfg.module,message);
+  const box=document.createElement("div");
+  box.className="panel";
+  box.setAttribute("role","alert");
+  box.style.cssText="margin:18px 0;padding:22px;border:1px solid #b85c4a;color:#f0b6a8;background:#261b19";
+  box.innerHTML='<strong>MODULE DATA COULD NOT LOAD</strong><p style="margin:8px 0 0">'+safe(message)+'</p><small>Module: '+safe(cfg.module)+' · API: /api/governance</small>';
+  (target?.parentElement||host)?.append(box);
+ }
+}
 load();
 })();
