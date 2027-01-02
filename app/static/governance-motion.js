@@ -4,7 +4,7 @@ const root=document.querySelector("#tvxTransition");
 const cfg=window.THRYVEX_GOVERNANCE||{};
 const order=["overview","processes","services","rules","governance"];
 const names=["Overview","Processes","Services & Startup","Detection Rules","Governance"];
-const reduce=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const reduce=false;
 let busy=false,renderer=null,scene=null,camera=null,core=null,rings=[],particles=[],raf=0,clockStart=0,direction=1;
 function setup3D(){
  if(!root||reduce||renderer)return;
@@ -12,7 +12,7 @@ function setup3D(){
  import("https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js").then(T=>{
   scene=new T.Scene();camera=new T.PerspectiveCamera(42,innerWidth/innerHeight,.1,100);camera.position.set(0,0,10);
   renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:"high-performance"});
-  renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));renderer.setSize(innerWidth,innerHeight);renderer.setClearColor(0x000000,0);
+  renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.85));renderer.setSize(innerWidth,innerHeight);renderer.setClearColor(0x000000,0);
   scene.add(new T.AmbientLight(0xffffff,1.5));
   const key=new T.PointLight(0xa7f0d8,38,30);key.position.set(-3,4,6);scene.add(key);
   const warm=new T.PointLight(0xe46540,24,25);warm.position.set(4,-3,3);scene.add(warm);
@@ -45,7 +45,7 @@ function navigate(url,dir=1){
  root?.classList.toggle("reverse",dir<0);
  root?.classList.add("is-active");
  setup3D();root?._start3d?.();
- setTimeout(()=>location.assign(target.href),920);
+ setTimeout(()=>location.assign(target.href),1080);
 }
 window.THRYVEXNavigate=navigate;
 document.addEventListener("DOMContentLoaded",()=>{
