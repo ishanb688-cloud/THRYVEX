@@ -45,10 +45,16 @@ function navigate(url,dir=1){
  root?.classList.toggle("reverse",dir<0);
  root?.classList.add("is-active");
  setup3D();root?._start3d?.();
+ const sourceUrl=location.href;
  setTimeout(()=>location.assign(target.href),1080);
+ // Fail-safe: never let a transition cover the console if navigation is interrupted.
+ setTimeout(()=>{if(location.href===sourceUrl){root?.classList.remove("is-active","reverse");busy=false;}},2400);
 }
 window.THRYVEXNavigate=navigate;
+const clearStaleTransition=()=>{root?.classList.remove("is-active","reverse");busy=false;};
+window.addEventListener("pageshow",clearStaleTransition);
 document.addEventListener("DOMContentLoaded",()=>{
+ clearStaleTransition();
  document.body.classList.add("tvx-governance-arrive");
  setup3D();
  document.querySelectorAll('.sidebar a.side-link[href^="/console/"]').forEach(a=>a.addEventListener("click",e=>{
