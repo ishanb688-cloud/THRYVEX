@@ -57,10 +57,10 @@ document.addEventListener("DOMContentLoaded",()=>{
  clearStaleTransition();
  document.body.classList.add("tvx-governance-arrive");
  setup3D();
- document.querySelectorAll('.sidebar a.side-link[href^="/console/"]').forEach(a=>a.addEventListener("click",e=>{
-  if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
-  const target=new URL(a.href,location.origin);if(target.pathname===location.pathname)return;
-  e.preventDefault();const from=order.indexOf(cfg.module),to=order.indexOf(target.pathname.split("/").pop());navigate(target.href,to>=from?1:-1);
- }));
+ // Keep sidebar navigation native and reliable. The destination page still
+ // receives its cinematic 3D entrance, without a blocking full-screen overlay.
+ document.querySelectorAll('.sidebar a.side-link[href^="/console/"]').forEach(a=>{
+  a.addEventListener("click",()=>{document.body.classList.add("tvx-governance-leave");});
+ });
 });
 })();
