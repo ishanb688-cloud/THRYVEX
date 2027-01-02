@@ -29,7 +29,7 @@
    const gsap=g.gsap||g.default;const ScrollTrigger=s.ScrollTrigger||s.default;gsap.registerPlugin(ScrollTrigger);
    gsap.utils.toArray("[data-tvx-reveal]").forEach((el,i)=>gsap.fromTo(el,{autoAlpha:0,y:24,rotateX:2},{autoAlpha:1,y:0,rotateX:0,duration:.72,delay:(i%3)*.07,ease:"power3.out",scrollTrigger:{trigger:el,start:"top 88%",once:true}}));
   }).catch(()=>{
-   const io=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add("tvx-reveal-in");io.unobserve(entry.target);}}),{threshold:.12});
+   const io=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add("tvx-reveal-in");entry.target.animate([{opacity:0,transform:"translateY(22px)"},{opacity:1,transform:"translateY(0)"}],{duration:650,easing:"cubic-bezier(.2,.8,.2,1)",fill:"both"});io.unobserve(entry.target);}}),{threshold:.12});
    document.querySelectorAll("[data-tvx-reveal]").forEach(el=>io.observe(el));
   });
   // Count-up telemetry only animates actual numeric values supplied by the API.
