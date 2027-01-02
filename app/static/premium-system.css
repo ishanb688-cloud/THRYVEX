@@ -112,12 +112,7 @@ input,select{background:#0b130f!important;border:1px solid #ffffff24!important;c
  .tvx-sidebar-collapsed .side-link{justify-content:flex-start}
 }
 @media(max-width:600px){.cinema-copy{padding-top:130px}.cinema-copy h1{font-size:clamp(54px,15vw,76px)}.console-heading>div:last-child{flex-wrap:wrap}}
-@media(prefers-reduced-motion:reduce){
- html{scroll-behavior:auto}
- *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
- .cinema-3d-scene{display:none!important}
-}
-:root[data-theme="light"]{
+ :root[data-theme="light"]{
  --tvx-bg:#f4f3ee;--tvx-surface:#fff;--tvx-raised:#eeeee8;--tvx-line:rgba(26,42,34,.15);
  --tvx-text:#1b2922;--tvx-muted:#64736a;--tvx-accent:#b95739;--tvx-mint:#26775a;color-scheme:light;
 }
@@ -136,3 +131,61 @@ input,select{background:#0b130f!important;border:1px solid #ffffff24!important;c
 /* The posture metric is a compact animated radial telemetry gauge. */
 #postureScore[data-gauge]{display:flex;align-items:center;gap:14px}
 #postureScore[data-gauge]::after{content:"";display:inline-block;flex:0 0 38px;width:38px;height:38px;border-radius:50%;background:conic-gradient(var(--tvx-mint) calc(var(--gauge-value,0)*1%),#ffffff18 0);-webkit-mask:radial-gradient(circle,transparent 52%,#000 56%);mask:radial-gradient(circle,transparent 52%,#000 56%);filter:drop-shadow(0 0 8px #9bd9c12a);transition:background .12s linear}
+
+/* THRYVEX cinematic intensity layer */
+.cinema-hero{min-height: min(980px,100svh);overflow:hidden;isolation:isolate}
+.cinema-media{transform:scale(1.035);animation:tvx-scene-breathe 18s ease-in-out infinite alternate}
+.cinema-3d-scene{opacity:1;mix-blend-mode:screen;filter:saturate(1.35) contrast(1.08);mask-image:linear-gradient(90deg,transparent 0%,#000 16%,#000 100%)}
+.cinema-photo-shade{background:linear-gradient(90deg,#080d0c 0%,#080d0cd9 24%,#080d0c42 64%,#080d0c18 100%),linear-gradient(0deg,#080d0c88,transparent 28%)}
+.cinema-copy{animation:tvx-hero-copy-in 1.2s cubic-bezier(.16,1,.3,1) both}
+.cinema-copy .eyebrow{animation:tvx-rise-in .9s .12s both}
+.cinema-copy h1{animation:tvx-rise-in 1.1s .22s both;text-shadow:0 10px 45px #0007}
+.cinema-copy>p{animation:tvx-rise-in 1s .38s both}
+.cinema-copy .hero-actions{animation:tvx-rise-in 1s .52s both}
+.cinema-topline,.cinema-index,.cinema-side-note{animation:tvx-fade-in 1.3s .55s both}
+.cinema-copy h1 em{filter:drop-shadow(0 0 26px #d8795860)}
+.cinema-hero:after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse at 76% 48%,transparent 20%,#080d0c33 76%),linear-gradient(115deg,transparent 30%,#9bd9c10a 50%,transparent 72%);background-size:100% 100%,220% 100%;animation:tvx-light-sweep 9s ease-in-out infinite}
+.feature{transform-style:preserve-3d;transition:transform .65s cubic-bezier(.2,.8,.2,1),box-shadow .65s,border-color .4s;will-change:transform}
+.feature:hover{transform:perspective(1000px) rotateX(2deg) rotateY(-2deg) translateY(-12px) scale(1.012);box-shadow:0 35px 100px #0009,0 0 45px #9bd9c115;border-color:#9bd9c15c}
+.feature-art{transform:translateZ(25px);overflow:hidden}
+.server-stack{animation:tvx-server-float 6s ease-in-out infinite;filter:drop-shadow(0 18px 26px #0008)}
+.server-stack i:nth-child(2){animation:tvx-rack-pulse 3s 0.3s ease-in-out infinite}
+.server-stack i:nth-child(3){animation:tvx-rack-pulse 3.4s .8s ease-in-out infinite}
+.data-disc{animation:tvx-disc-spin 24s linear infinite}
+.data-orbit{animation:tvx-orbit-spin 12s linear infinite}
+.signal-wave{animation:tvx-wave-pulse 3.5s ease-in-out infinite}
+.signal-wave.wave2{animation-delay:-1.4s}
+.metric-card{position:relative;overflow:hidden}
+.metric-card:before,.panel:before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 15%,#9bd9c10a 48%,transparent 78%);transform:translateX(-110%);transition:transform 1.1s cubic-bezier(.2,.8,.2,1)}
+.metric-card:hover:before,.panel:hover:before{transform:translateX(110%)}
+.metric-card strong{font-variant-numeric:tabular-nums;text-shadow:0 0 28px #9bd9c126}
+.console-page .panel,.console-page .metric-card{transform-style:preserve-3d;transition:transform .4s cubic-bezier(.2,.8,.2,1),border-color .4s,box-shadow .4s}
+.console-page .panel:hover,.console-page .metric-card:hover{transform:perspective(1200px) translateY(-7px) rotateX(1.2deg);box-shadow:0 30px 80px #0008,0 0 35px #9bd9c112}
+.sidebar{position:relative;overflow:hidden}
+.sidebar:after{content:"";position:absolute;inset:-40% -80%;pointer-events:none;background:linear-gradient(110deg,transparent 43%,#9bd9c10a 50%,transparent 57%);transform:translateX(-35%);animation:tvx-sidebar-shimmer 12s ease-in-out infinite}
+.side-link.active{box-shadow:inset 3px 0 var(--tvx-accent),0 0 24px #9bd9c10b}
+#tvxThemeToggle,#tvxSidebarToggle{transition:transform .35s cubic-bezier(.2,1.5,.4,1),box-shadow .3s,background .3s}
+#tvxThemeToggle:hover,#tvxSidebarToggle:hover{transform:translateY(-3px) scale(1.035);box-shadow:0 10px 30px #0005}
+.tvx-governance-arrive .console-main{animation:tvx-console-materialize 1.15s cubic-bezier(.16,1,.3,1) both}
+.tvx-page-leave{animation:tvx-cinematic-exit .34s cubic-bezier(.7,0,.84,0) both}
+.tvx-theme-switching:after{background:radial-gradient(circle at var(--switch-x,50%) var(--switch-y,50%),#9bd9c17a 0%,#9bd9c120 22%,transparent 62%);filter:blur(8px)}
+.auth-world,.auth-form-side{overflow:hidden}
+.auth-world:after,.auth-form-side:after{content:"";position:absolute;inset:-50%;pointer-events:none;background:conic-gradient(from 0deg,transparent,#9bd9c110,transparent,#d8795810,transparent);animation:tvx-auth-ambient 22s linear infinite}
+.auth-card-stage{perspective:1800px}
+.auth-card-face{backface-visibility:hidden;transform-style:preserve-3d;box-shadow:0 40px 120px #000b,inset 0 1px #ffffff20}
+.auth-card-face:before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(125deg,#ffffff18,transparent 28%,transparent 70%,#9bd9c116)}
+@keyframes tvx-scene-breathe{from{transform:scale(1.035) translate3d(-.5%,0,0)}to{transform:scale(1.09) translate3d(.8%,-.4%,0)}}
+@keyframes tvx-hero-copy-in{from{opacity:0;transform:translate3d(0,42px,0) scale(.97);filter:blur(12px)}to{opacity:1;transform:none;filter:blur(0)}}
+@keyframes tvx-rise-in{from{opacity:0;transform:translate3d(0,34px,0)}to{opacity:1;transform:translate3d(0,0,0)}}
+@keyframes tvx-fade-in{from{opacity:0}to{opacity:1}}
+@keyframes tvx-light-sweep{0%,100%{background-position:0 0,100% 0}50%{background-position:0 0,0 0}}
+@keyframes tvx-server-float{0%,100%{transform:translateY(0) rotateY(-25deg) rotateX(8deg)}50%{transform:translateY(-16px) rotateY(-18deg) rotateX(5deg)}}
+@keyframes tvx-rack-pulse{0%,100%{filter:brightness(1)}50%{filter:brightness(1.55) drop-shadow(0 0 8px #9bd9c1)}}
+@keyframes tvx-disc-spin{to{transform:rotate(360deg)}}
+@keyframes tvx-orbit-spin{to{transform:rotate(335deg)}}
+@keyframes tvx-wave-pulse{0%,100%{transform:rotate(-28deg) scale(.94);opacity:.65}50%{transform:rotate(-18deg) scale(1.08);opacity:1}}
+@keyframes tvx-sidebar-shimmer{0%,100%{transform:translateX(-35%)}50%{transform:translateX(35%)}}
+@keyframes tvx-console-materialize{0%{opacity:0;filter:blur(20px) brightness(1.6);transform:perspective(1600px) translateZ(-240px) rotateX(12deg) scale(.9)}65%{opacity:1;filter:blur(0) brightness(1.1);transform:perspective(1600px) translateZ(25px) rotateX(-1deg) scale(1.01)}100%{opacity:1;filter:none;transform:none}}
+@keyframes tvx-cinematic-exit{to{opacity:0;filter:blur(9px) brightness(1.8);transform:perspective(1200px) translateZ(100px) scale(1.035)}}
+@keyframes tvx-auth-ambient{to{transform:rotate(360deg)}}
+@media(max-width:900px){.cinema-3d-scene{mask-image:linear-gradient(0deg,transparent 0%,#000 18%,#000 100%)}}
