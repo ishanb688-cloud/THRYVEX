@@ -4,4 +4,6 @@
 .cinema-3d-scene canvas{display:block;width:100%;height:100%}
 .cinema-photo-shade{z-index:1;pointer-events:none}
 .cinema-copy,.cinema-topline,.cinema-index,.cinema-side-note{z-index:2}
-@media(prefers-reduced-motion:reduce){.cinema-3d-scene{display:none}}
+}
+
+.cinema-3d-scene canvas{filter:drop-shadow(0 0 28px #9bd9c126);transform:scale(1.02)}
