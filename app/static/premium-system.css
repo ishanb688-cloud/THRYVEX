@@ -132,3 +132,7 @@ input,select{background:#0b130f!important;border:1px solid #ffffff24!important;c
 :root[data-theme="light"] .connection-row:hover{background:#1b292208}
 :root[data-theme="light"] input,:root[data-theme="light"] select{background:#fff!important;color:#1b2922!important;border-color:#cbd5cc!important}
 :root[data-theme="light"] #tvxThemeToggle,:root[data-theme="light"] #tvxSidebarToggle{color:#1b2922;background:#ffffff;border-color:#cbd5cc}
+
+/* The posture metric is a compact animated radial telemetry gauge. */
+#postureScore[data-gauge]{display:flex;align-items:center;gap:14px}
+#postureScore[data-gauge]::after{content:"";display:inline-block;flex:0 0 38px;width:38px;height:38px;border-radius:50%;background:conic-gradient(var(--tvx-mint) calc(var(--gauge-value,0)*1%),#ffffff18 0);-webkit-mask:radial-gradient(circle,transparent 52%,#000 56%);mask:radial-gradient(circle,transparent 52%,#000 56%);filter:drop-shadow(0 0 8px #9bd9c12a);transition:background .12s linear}
