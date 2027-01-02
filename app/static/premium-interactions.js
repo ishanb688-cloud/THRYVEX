@@ -2,7 +2,7 @@
 (() => {
  "use strict";
  const root=document.documentElement, body=document.body;
- const reduce=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+ const reduce=false;
  const themeKey="thryvex-theme", sidebarKey="thryvex-sidebar-collapsed";
  try{const saved=localStorage.getItem(themeKey);if(saved==="light"||saved==="dark")root.dataset.theme=saved;}catch(_){}
  if(body.classList.contains("console-page")){
