@@ -38,7 +38,7 @@
    const raw=el.textContent.trim(),match=raw.match(/^(\\d+(?:\\.\\d+)?)(.*)$/);if(!match)return;
    const target=Number(match[1]),suffix=match[2];if(!Number.isFinite(target)||el.dataset.counted==="1")return;
    el.dataset.counted="1";const start=performance.now(),duration=850;
-   const tick=now=>{const p=Math.min(1,(now-start)/duration),eased=1-Math.pow(1-p,3);el.textContent=(Number.isInteger(target)?Math.round(target*eased):(target*eased).toFixed(1))+suffix;if(p<1)requestAnimationFrame(tick);};
+   const tick=now=>{const p=Math.min(1,(now-start)/duration),eased=1-Math.pow(1-p,3);el.textContent=(Number.isInteger(target)?Math.round(target*eased):(target*eased).toFixed(1))+suffix;if(el.id==="postureScore")el.style.setProperty("--gauge-value",String(target*eased));if(p<1)requestAnimationFrame(tick);};
    requestAnimationFrame(tick);
   }),{threshold:.5});
   const metricNodes=[...document.querySelectorAll("#postureScore,#totalProcesses,#activeAnomalies,#totalServices")];
