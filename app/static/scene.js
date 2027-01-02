@@ -9,7 +9,7 @@ if (mount) {
     const camera = new THREE.PerspectiveCamera(42, Math.max(mount.clientWidth,1) / Math.max(mount.clientHeight,1), .1, 120);
     camera.position.set(8, 5.2, 13);
     const renderer = new THREE.WebGLRenderer({antialias:true,alpha:true,powerPreference:"high-performance"});
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.85));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
     renderer.setSize(mount.clientWidth,mount.clientHeight);
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
