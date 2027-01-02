@@ -12,7 +12,7 @@ function setup3D(){
  import("https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js").then(T=>{
   scene=new T.Scene();camera=new T.PerspectiveCamera(42,innerWidth/innerHeight,.1,100);camera.position.set(0,0,10);
   renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:"high-performance"});
-  renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.85));renderer.setSize(innerWidth,innerHeight);renderer.setClearColor(0x000000,0);
+  renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));renderer.setSize(innerWidth,innerHeight);renderer.setClearColor(0x000000,0);
   scene.add(new T.AmbientLight(0xffffff,1.5));
   const key=new T.PointLight(0xa7f0d8,38,30);key.position.set(-3,4,6);scene.add(key);
   const warm=new T.PointLight(0xe46540,24,25);warm.position.set(4,-3,3);scene.add(warm);
