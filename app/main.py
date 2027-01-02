@@ -63,7 +63,7 @@ app.add_middleware(
     https_only=IS_PRODUCTION,
     # Browser-session cookie: closing the browser ends the login session.
     # Do not persist authenticated cookies for 14 days across machine restarts.
-    max_age=None,
+    max_age=120,
 )
 app.mount("/static", StaticFiles(directory=Path(__file__).parent / "static"), name="static")
 templates = Jinja2Templates(directory=Path(__file__).parent / "templates")
