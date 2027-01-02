@@ -20,8 +20,11 @@
 .console-page .side-link{transition:transform .25s cubic-bezier(.2,.8,.2,1),background .25s,color .25s}
 .console-page .side-link:hover{transform:translateX(5px)}
 #previousPage:disabled,#nextPage:disabled{opacity:.35;cursor:not-allowed;transform:none}
-@media(prefers-reduced-motion:reduce){.tvx-transition,.tvx-transition *{animation:none!important;transition:none!important}.tvx-governance-arrive .console-main{animation:none!important}}
+.tvx-governance-arrive .console-main{animation:none!important}}
 
 .agent-health-note{margin-top:7px;font:8px var(--mono);letter-spacing:.06em;color:#a66b53}
 .agent-health-note[data-state="connected"]{color:#38795a}
 .agent-health-note[data-state="fallback"]{color:#a66b53}
+
+.tvx-transition.is-active{filter:saturate(1.35) contrast(1.08)}
+.tvx-transition.is-active .tvx-transition-hud{animation:tvx-rise-in .7s .15s both}
